@@ -3,7 +3,7 @@
 # Nothing is deposited, posted or sent until this exits 0.
 cd "$(dirname "$0")"
 ROOT=$(pwd)
-V=v1.1_12-08-2026
+V=v1.2_12-08-2026
 TEX=paper/abc-wall-excess_$V.tex
 PDF=paper/abc-wall-excess_$V.pdf
 fail=0
@@ -69,7 +69,7 @@ for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_
 done
 
 echo "$LOUT" | grep -q "'AbcWall.mirror_open' depends on axioms: \[propext, Quot.sound\]" && ok "axioms clean: mirror_open" || bad "axioms not clean: mirror_open"
-grep -q "Edition:} v1.1" "$TEX" && ok "edition v1.1 on the rights page" || bad "edition not v1.1"
+grep -q "Edition:} v1.2" "$TEX" && ok "edition v1.2 on the rights page" || bad "edition not v1.2"
 grep -q "al;po)ge" "$TEX" && ok "last-page mark" || bad "last-page mark missing"
 
 # 4b. the clock-layer numbers reproduce
@@ -81,6 +81,20 @@ for v in '$290$' '$129$' '$116$' '$154$' '$149$' 1006003 491531 56598313 5347116
   grep -qF -- "$v" "$TEX" && ok "paper carries $v" || bad "paper missing $v"
 done
 [ "${CLOCK_RERUN:-0}" = 1 ] && { (cd check && nice -n 20 python3 clock_layers_check_v1.1_12-08-2026.py) | diff -q - check/OUTPUT_clock-layers_v1.1_12-08-2026.txt >/dev/null && ok "clock script rerun = saved output" || bad "clock script rerun differs"; }
+
+# 4c. ClockLayers.lean
+COUT2=$(cd lean && nice -n 20 lake env lean ClockLayers.lean 2>&1)
+[ $? -eq 0 ] && ok "ClockLayers.lean builds" || bad "ClockLayers.lean does not build"
+grep -qE "\bsorry\b|^axiom|native_decide" lean/ClockLayers.lean && bad "sorry/axiom/native_decide in ClockLayers" || ok "ClockLayers: no sorry, no axiom"
+for th in lands_iff layer_dvd_pred layer_wing lift_count any_depth deep_iff_clock mirror_wings; do
+  echo "$COUT2" | grep -q "'ClockLayers.$th' depends on axioms: \[propext, Classical.choice, Quot.sound\]" && ok "axioms clean: $th" || bad "axioms not clean: $th"
+  grep -q "$(echo $th | sed 's/_/\\\\_/g')" "$TEX" && ok "paper names $th" || bad "paper does not name $th"
+done
+DOUT=$(cat check/OUTPUT_clock-depth_v1.2_12-08-2026.txt)
+for v in "T1 bad 0" "T2a bound fails 0 max ratio 2.0" "T2a/b bad 0" "True 4 True 3 True 6" "T3a bad 0" "base 2 m<= 120 max height 1.137076 at m=18 U>1 layers []" "base 3 m<= 120 max height 1.323545 at m=10 U>1 layers [(5, 11)]"; do
+  echo "$DOUT" | grep -qF -- "$v" && ok "depth output: $v" || bad "depth output missing: $v"
+done
+[ "${CLOCK_RERUN:-0}" = 1 ] && { (cd check && nice -n 20 python3 clock_depth_check_v1.2_12-08-2026.py) | diff -q - check/OUTPUT_clock-depth_v1.2_12-08-2026.txt >/dev/null && ok "depth script rerun = saved output" || bad "depth script rerun differs"; }
 
 # 5. the paper builds clean
 B=$(cd paper && nice -n 20 tectonic "$(basename "$TEX")" 2>&1)

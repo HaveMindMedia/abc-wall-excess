@@ -1,0 +1,9 @@
+T1 bad 0
+T2a bound fails 0 max ratio 2.0
+T2a/b bad 0
+True 4 True 3 True 6
+0.7025380521039613 0.6732387083908185 0.6608763716360639
+1.350401535322156 {2: 6, 3: 1, 5: 1, 7: 1, 13: 4, 17: 1}
+T3a bad 0
+base 2 m<= 120 max height 1.137076 at m=18 U>1 layers []
+base 3 m<= 120 max height 1.323545 at m=10 U>1 layers [(5, 11)]

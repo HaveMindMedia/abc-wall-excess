@@ -37,7 +37,7 @@ Lean names (17 declarations): `wall_law`, `wall_law_scale`, `block_wing`, `secon
 
 **Pair-excess law** (proven by argument in the paper, not yet in Lean): if c > R(abc)^(1+e), each pair excess exceeds c^(e/(1+e)), so for e > 0, c < m^(1+1/e) with m the smallest pair excess. At e = 0 there are infinitely many heavy sums: 1 + (3^(2^k) - 1) = 3^(2^k).
 
-## The clock layers of a power (v1.1, proven by argument, checked by a separate reader)
+## The clock layers of a power (v1.1, v1.2; landing, lift, wall position, any depth and digit clocks machine-checked in `lean/ClockLayers.lean`)
 
 Family 1 + (r^m - 1) = r^m. Clock layer d of base r: the blocks whose first landing on r^n - 1 is at n = d (layer 1 = blocks of r - 1, layer 2 = new blocks of r + 1, layer 4 = those of r^2 + 1, ...).
 
@@ -45,6 +45,10 @@ Family 1 + (r^m - 1) = r^m. Clock layer d of base r: the blocks whose first land
 - Wall position: every odd layer-d block is p = dj + 1, one seat past a wall of d; when 3 | d it sits on the 6k+1 wing, otherwise both wings occur (base 2, layer 29: 233 and 1103 on 6k-1, 2089 on 6k+1).
 - The walls do not fix the depth: for every odd block p, every d >= 2 dividing p - 1 and every depth v, some base r < p^v puts p in layer d closing r^d - 1 at least v times.
 - The family through its layers: finitely many m above every height 1 + e exactly when W(m) < r^(em) for all large m, for every e > 0.
+- **Digit clocks (v1.2, Lean `deep_iff_clock`):** the digit clock of 1/N in base r is the least t with N closing r^t - 1. A block closes its first landing s times exactly when the clocks of 1/p, ..., 1/p^s all equal its layer d and the clock of 1/p^(s+1) is p d. Base 3: the clocks of 1/11 and 1/121 are both 5, of 1/1331 it is 55.
+- **Depth against size (v1.2):** layer d's first landings multiply to less than 4 r^phi(d), so depth s at block p forces r > (p^s/4)^(1/phi(d)); a base below its block has depth at most phi(d).
+- **Ceiling by depth (v1.2):** height(m) < S(m)/(1 - log(2 C_r m)/(m log r)), S(m) the deepest first landing over layers d | m. A depth cap S in base r gives the family a ceiling S + delta.
+- **The mirror on the wings (v1.2, Lean `mirror_wings`):** on one wing, q closes c - a exactly when it closes k_c - k_a; across the wings (c on 6k+1, a on 6k-1), exactly when it closes 3(k_c - k_a) + 1.
 - Blocks closing their own first landing twice, below 2 x 10^6 (exhaustive): base 2: 1093, 3511; base 3: 11, 1006003; base 5: 2, 20771, 40487; base 6: 66161, 534851; base 7: 5, 491531; base 10: 3, 487.
 
 ## Data
@@ -65,21 +69,22 @@ Worked: 2 + 3^10 * 109 = 23^5, R(abc) = 15042, X(c) = 279841 > R(a)R(b) = 654.
 
 On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and a heavy sum is an abc hit. The abc statement (Masser and Oesterle, 1985): for every e > 0 only finitely many coprime triples have c > rad(abc)^(1+e). By Theorem A it holds exactly when, for every e > 0, only finitely many wall sums have X(abc) > ab c^(e/(1+e)).
 
-**The open step, in the author's terms:** a bound X(a)X(b)X(c) <= K(e) ab c^(e/(1+e)) for every wall sum, equivalently a lower bound on the wall radical of the mirror seat c - a when a and c carry large excess. This repository does not prove it; it is equivalent to the abc statement itself. On the family 1 + (r^m - 1) = r^m, the twice-closing blocks are what the standard line calls base-r Wieferich primes, and the open step is the growth of W(m). The attack continues; later editions will be added here.
+**The open step, in the author's terms:** a bound X(a)X(b)X(c) <= K(e) ab c^(e/(1+e)) for every wall sum, equivalently a lower bound on the wall radical of the mirror seat c - a when a and c carry large excess. This repository does not prove it; it is equivalent to the abc statement itself. On the family 1 + (r^m - 1) = r^m, the twice-closing blocks are what the standard line calls base-r Wieferich primes, and the open step is the growth of W(m). For a height ceiling on the family it is enough to cap how many digit clocks 1/p, 1/p^2, ... a block can share in base r. The attack continues; later editions will be added here.
 
 ## How to reproduce
 
     python3 check/abc_wall_check_v1.0_12-08-2026.py        # needs numpy
     python3 paper/worked-example_v1.0_12-08-2026.py        # needs sympy
     python3 check/clock_layers_check_v1.1_12-08-2026.py     # needs sympy
+    python3 check/clock_depth_check_v1.2_12-08-2026.py      # needs sympy
     cd lean && lake exe cache get && lake build
     ./GATE.sh                                               # from the repository root
 
 ## Layout
 
-- `paper/`: `abc-wall-excess_v1.1_12-08-2026.tex` and `.pdf` (current), v1.0 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
-- `lean/`: `AbcWall.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`
-- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py` and their outputs
+- `paper/`: `abc-wall-excess_v1.2_12-08-2026.tex` and `.pdf` (current), v1.0 and v1.1 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
+- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`
+- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py` and their outputs
 - `GATE.sh`, `LICENSE`, `README.md`
 
 ## Rights
