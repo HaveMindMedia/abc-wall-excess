@@ -1,0 +1,13 @@
+base 2: 1093 (depth 2), 3511 (depth 2)
+base 3: 11 (depth 2), 1006003 (depth 2)
+base 4: 1093 (depth 2), 3511 (depth 2)
+base 5: 20771 (depth 2), 40487 (depth 2), 53471161 (depth 2)
+base 6: 66161 (depth 2), 534851 (depth 2), 3152573 (depth 2)
+base 7: 5 (depth 2), 491531 (depth 2)
+base 8: 3 (depth 2), 1093 (depth 2), 3511 (depth 2)
+base 9: 11 (depth 2), 1006003 (depth 2)
+base 10: 3 (depth 2), 487 (depth 2), 56598313 (depth 2)
+base 11: 71 (depth 2)
+base 12: 2693 (depth 2), 123653 (depth 2)
+deepest block below 10^9 in bases 2..12: depth 2
+product law: 184204 cases, failures 0

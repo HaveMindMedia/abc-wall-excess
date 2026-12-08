@@ -50,6 +50,7 @@ Family 1 + (r^m - 1) = r^m. Clock layer d of base r: the blocks whose first land
 - **Ceiling by depth (v1.2):** height(m) < S(m)/(1 - log(2 C_r m)/(m log r)), S(m) the deepest first landing over layers d | m. A depth cap S in base r gives the family a ceiling S + delta.
 - **The mirror on the wings (v1.2, Lean `mirror_wings`):** on one wing, q closes c - a exactly when it closes k_c - k_a; across the wings (c on 6k+1, a on 6k-1), exactly when it closes 3(k_c - k_a) + 1.
 - **Root seats (v1.3, Lean `self_land_iff`, `deep_count`, `root_seat_bijective` in `lean/RootSeats.lean`):** for an odd block p, a seat x mod p^s is a root seat when p^s closes x^(p-1) - 1. A seat is a root seat exactly when it lands on itself, x^(p^(s-1)) = x mod p^s. There are exactly p - 1 root seats at every scale, one over each open seat mod p, and root seats multiply. A block closes its first landing in base r at least s times exactly when r and the root seat over r share their last s base-p digits. So for a base below its block, depth s means the root seat over r opens with r and then s - 1 zeros. Base 3, block 11: root seat digits 3, 0, 1, 2, 3, 6 (depth 2). Script check: 4510 cases, 0 failures.
+- **Product law and the zero search (v1.4, Lean `root_seats_mul`, `deep_iff_root`, `depth_first_landing`, `depth_mul_ge`, `depth_mul_eq`):** the depth of a block in base r1 r2 is at least the smaller of its depths in r1 and r2, and equals the smaller when they differ; a product base gains a zero only where its factors tie (base 6: 66161, 534851, 3152573 each have depth 1 in bases 2 and 3, and depth 2 in base 6). Every block below 10^9 in bases 2 to 12 whose root seat opens with a zero has depth exactly 2: none opens with two zeros. Product law: 184204 cases, 0 failures.
 - Blocks closing their own first landing twice, below 2 x 10^6 (exhaustive): base 2: 1093, 3511; base 3: 11, 1006003; base 5: 2, 20771, 40487; base 6: 66161, 534851; base 7: 5, 491531; base 10: 3, 487.
 
 ## Data
@@ -79,14 +80,16 @@ On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and
     python3 check/clock_layers_check_v1.1_12-08-2026.py     # needs sympy
     python3 check/clock_depth_check_v1.2_12-08-2026.py      # needs sympy
     python3 check/root_seat_check_v1.3_12-08-2026.py        # needs sympy
+    cc -O2 -o rsz check/root_seat_zeros_v1.4_12-08-2026.c && ./rsz 1000000000   # about 15 minutes
+    python3 check/root_seat_zeros_v1.4_12-08-2026.py check/OUTPUT_root-seat-zeros-c_v1.4_12-08-2026.txt
     cd lean && lake exe cache get && lake build
     ./GATE.sh                                               # from the repository root
 
 ## Layout
 
-- `paper/`: `abc-wall-excess_v1.3_12-08-2026.tex` and `.pdf` (current), v1.0, v1.1 and v1.2 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
-- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`
-- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py`, `root_seat_check_v1.3_12-08-2026.py` and their outputs
+- `paper/`: `abc-wall-excess_v1.4_12-08-2026.tex` and `.pdf` (current), v1.0 to v1.3 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
+- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`, `axioms_root-seats_v1.4_12-08-2026.txt`
+- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py`, `root_seat_check_v1.3_12-08-2026.py`, `root_seat_zeros_v1.4_12-08-2026.c` and `.py` and their outputs
 - `GATE.sh`, `LICENSE`, `README.md`
 
 ## Rights

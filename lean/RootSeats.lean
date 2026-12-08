@@ -95,4 +95,48 @@ theorem root_seat_bijective (hp : p.Prime) (hp2 : p ≠ 2) (hs : 1 ≤ s) :
   rw [← Nat.card_eq_fintype_card, deep_count hp hp2 hs, ZMod.card_units_eq_totient,
     Nat.totient_prime hp]
 
+/-- root seats multiply: the product of two root seats is a root seat. -/
+theorem root_seats_mul (x y : (ZMod (p ^ s))ˣ) (hx : x ^ (p - 1) = 1) (hy : y ^ (p - 1) = 1) :
+    (x * y) ^ (p - 1) = 1 := by
+  rw [mul_pow, hx, hy, one_mul]
+
+/-- depth read on the seats: p^s closes r^(p-1) - 1 exactly when r is a root seat mod p^s. -/
+theorem deep_iff_root (r : ℕ) (hr : 1 ≤ r) :
+    p ^ s ∣ r ^ (p - 1) - 1 ↔ ((r : ZMod (p ^ s))) ^ (p - 1) = 1 := by
+  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ hr), sub_eq_zero]
+  push_cast; rfl
+
+/-- the depth on the first landing equals the depth on p - 1 (d any landing dividing p - 1). -/
+theorem depth_first_landing (r d : ℕ) [hp : Fact p.Prime] (hodd : Odd p) (hr : 2 ≤ r)
+    (hpr : ¬ p ∣ r) (hd : d ∣ p - 1) (hd0 : 0 < d) (hland : p ∣ r ^ d - 1) :
+    padicValNat p (r ^ (p - 1) - 1) = padicValNat p (r ^ d - 1) := by
+  obtain ⟨q, hq⟩ := hd
+  have hp2 := hp.out.two_le
+  have hq0 : q ≠ 0 := by rintro rfl; simp at hq; omega
+  have hnot : ¬ p ∣ r ^ d := fun h => hpr (hp.out.dvd_of_dvd_pow h)
+  have hlt : 1 < r ^ d := Nat.one_lt_pow (by omega) (by omega)
+  have key := padicValNat.pow_sub_pow (p := p) hodd hlt (by simpa using hland) hnot hq0
+  rw [one_pow] at key
+  have hqp : ¬ p ∣ q := by
+    intro h
+    have h1 : q ≤ p - 1 := by
+      rw [hq]; exact Nat.le_mul_of_pos_left q hd0
+    have h2 := Nat.le_of_dvd (Nat.pos_of_ne_zero hq0) h
+    omega
+  rw [hq, pow_mul, key, padicValNat.eq_zero_of_not_dvd hqp, add_zero]
+
+/-- product law, floor: bases both deep to p^s give a product deep to p^s. -/
+theorem depth_mul_ge (q : ℤ) (r1 r2 : ℤ) (n : ℕ) (h1 : q ∣ r1 ^ n - 1) (h2 : q ∣ r2 ^ n - 1) :
+    q ∣ (r1 * r2) ^ n - 1 := by
+  have : (r1 * r2) ^ n - 1 = (r1 ^ n - 1) + r1 ^ n * (r2 ^ n - 1) := by ring
+  rw [this]; exact dvd_add h1 (dvd_mul_of_dvd_right h2 _)
+
+/-- product law, tie: if r2 is deeper than r1, the product keeps exactly r1's depth. -/
+theorem depth_mul_eq (q : ℤ) (r1 r2 : ℤ) (n : ℕ) (h1 : ¬ q ∣ r1 ^ n - 1) (h2 : q ∣ r2 ^ n - 1) :
+    ¬ q ∣ (r1 * r2) ^ n - 1 := by
+  intro h
+  apply h1
+  have : r1 ^ n - 1 = ((r1 * r2) ^ n - 1) - r1 ^ n * (r2 ^ n - 1) := by ring
+  rw [this]; exact dvd_sub h (dvd_mul_of_dvd_right h2 _)
+
 end RootSeats

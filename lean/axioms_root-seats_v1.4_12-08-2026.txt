@@ -1,0 +1,8 @@
+'RootSeats.self_land_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootSeats.deep_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootSeats.root_seat_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootSeats.root_seats_mul' depends on axioms: [propext, Quot.sound]
+'RootSeats.deep_iff_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootSeats.depth_first_landing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RootSeats.depth_mul_ge' depends on axioms: [propext, Quot.sound]
+'RootSeats.depth_mul_eq' depends on axioms: [propext, Quot.sound]

@@ -3,7 +3,7 @@
 # Nothing is deposited, posted or sent until this exits 0.
 cd "$(dirname "$0")"
 ROOT=$(pwd)
-V=v1.3_12-08-2026
+V=v1.4_12-08-2026
 TEX=paper/abc-wall-excess_$V.tex
 PDF=paper/abc-wall-excess_$V.pdf
 fail=0
@@ -69,7 +69,7 @@ for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_
 done
 
 echo "$LOUT" | grep -q "'AbcWall.mirror_open' depends on axioms: \[propext, Quot.sound\]" && ok "axioms clean: mirror_open" || bad "axioms not clean: mirror_open"
-grep -q "Edition:} v1.3" "$TEX" && ok "edition v1.3 on the rights page" || bad "edition not v1.3"
+grep -q "Edition:} v1.4" "$TEX" && ok "edition v1.4 on the rights page" || bad "edition not v1.4"
 grep -q "al;po)ge" "$TEX" && ok "last-page mark" || bad "last-page mark missing"
 
 # 4b. the clock-layer numbers reproduce
@@ -97,10 +97,10 @@ done
 [ "${CLOCK_RERUN:-0}" = 1 ] && { (cd check && nice -n 20 python3 clock_depth_check_v1.2_12-08-2026.py) | diff -q - check/OUTPUT_clock-depth_v1.2_12-08-2026.txt >/dev/null && ok "depth script rerun = saved output" || bad "depth script rerun differs"; }
 
 # 4d. RootSeats.lean and the root-seat numbers
-ROUT=$(cd lean && { cat RootSeats.lean; printf '\n#print axioms RootSeats.self_land_iff\n#print axioms RootSeats.deep_count\n#print axioms RootSeats.root_seat_bijective\n'; } > /tmp/rs_gate_$$.lean && nice -n 20 lake env lean /tmp/rs_gate_$$.lean 2>&1; rm -f /tmp/rs_gate_$$.lean)
+ROUT=$(cd lean && { cat RootSeats.lean; for th in self_land_iff deep_count root_seat_bijective root_seats_mul deep_iff_root depth_first_landing depth_mul_ge depth_mul_eq; do echo "#print axioms RootSeats.$th"; done; } > /tmp/rs_gate_$$.lean && nice -n 20 lake env lean /tmp/rs_gate_$$.lean 2>&1; rm -f /tmp/rs_gate_$$.lean)
 grep -qE "\bsorry\b|^axiom|native_decide" lean/RootSeats.lean && bad "sorry/axiom/native_decide in RootSeats" || ok "RootSeats: no sorry, no axiom"
-for th in self_land_iff deep_count root_seat_bijective; do
-  echo "$ROUT" | grep -q "'RootSeats.$th' depends on axioms: \[propext, Classical.choice, Quot.sound\]" && ok "axioms clean: $th" || bad "axioms not clean: $th"
+for th in self_land_iff deep_count root_seat_bijective root_seats_mul deep_iff_root depth_first_landing depth_mul_ge depth_mul_eq; do
+  echo "$ROUT" | grep -qE "'RootSeats.$th' depends on axioms: \[propext, (Classical.choice, )?Quot.sound\]" && ok "axioms clean: $th" || bad "axioms not clean: $th"
   grep -q "$(echo $th | sed 's/_/\\\\_/g')" "$TEX" && ok "paper names $th" || bad "paper does not name $th"
 done
 SOUT=$(cat check/OUTPUT_root-seat_v1.3_12-08-2026.txt)
@@ -111,6 +111,15 @@ for v in '$4510$' '3,0,1,2,3,6' '2,0,974,227,564,478' '10,0,329,462,103,341'; do
   grep -qF -- "$v" "$TEX" && ok "paper carries $v" || bad "paper missing $v"
 done
 (cd check && nice -n 20 python3 root_seat_check_v1.3_12-08-2026.py) | diff -q - check/OUTPUT_root-seat_v1.3_12-08-2026.txt >/dev/null && ok "root-seat script rerun = saved output" || bad "root-seat script rerun differs"
+
+ZOUT=$(cat check/OUTPUT_root-seat-zeros_v1.4_12-08-2026.txt)
+for v in "deepest block below 10^9 in bases 2..12: depth 2" "product law: 184204 cases, failures 0" "base 6: 66161 (depth 2), 534851 (depth 2), 3152573 (depth 2)" "base 11: 71 (depth 2)" "base 12: 2693 (depth 2), 123653 (depth 2)"; do
+  echo "$ZOUT" | grep -qF -- "$v" && ok "zeros output: $v" || bad "zeros output missing: $v"
+done
+for v in '$184204$' '$66161$' '$123653$' '$2693$' '$71$'; do
+  grep -qF -- "$v" "$TEX" && ok "paper carries $v" || bad "paper missing $v"
+done
+[ "${CLOCK_RERUN:-0}" = 1 ] && { (cd check && nice -n 20 python3 root_seat_zeros_v1.4_12-08-2026.py OUTPUT_root-seat-zeros-c_v1.4_12-08-2026.txt) | diff -q - check/OUTPUT_root-seat-zeros_v1.4_12-08-2026.txt >/dev/null && ok "zeros script rerun = saved output" || bad "zeros script rerun differs"; }
 
 # 5. the paper builds clean
 B=$(cd paper && nice -n 20 tectonic "$(basename "$TEX")" 2>&1)
