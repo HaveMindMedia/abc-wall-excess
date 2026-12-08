@@ -20,7 +20,7 @@ Published by HAVE MIND MEDIA LLC. All rights reserved. See [LICENSE](LICENSE).
 
 ## Theorems (Lean 4)
 
-File: `lean/AbcWall.lean`. No `sorry`, no new axiom, no `native_decide`. Every declaration prints only `[propext, Classical.choice, Quot.sound]`.
+File: `lean/AbcWall.lean`. No `sorry`, no new axiom, no `native_decide`. Every declaration prints only `[propext, Classical.choice, Quot.sound]` (`mirror_open` uses fewer: `[propext, Quot.sound]`).
 
 | Theorem | Statement |
 |---|---|
@@ -28,10 +28,24 @@ File: `lean/AbcWall.lean`. No `sorry`, no new axiom, no `native_decide`. Every d
 | B, heavy by the excess of c | a wall sum is heavy exactly when X(c) > R(a) R(b) |
 | C, two seats closed twice | in every heavy wall sum, X(a)X(b), X(a)X(c), X(b)X(c) all exceed 1: two of the three seats are closed twice, and the wall sign of abc is 0 |
 | D, wing count | in every wall sum block 2 closes exactly one of a, b, c, and one or two of them are wing seats |
+| Wall law at every scale | any m = 6K + F (F = +1 or -1, no block 2 or 3) closes 6k + f exactly when k = f F K (mod m) |
+| F, second landing | every block r >= 5 has r^2 = 6K + 1 on the 6k+1 wing; r closes 6k + f twice exactly when k = f K (mod r^2) |
+| G, the mirror is open | a block closing a or c never closes the mirror seat b |
+| H, where the excess sits | no twice-closed c, or no twice-closed a and b: never heavy; heavy with a <= b: c and b are both closed twice |
 
-Lean names: `wall_law`, `R_mul_X`, `X_eq`, `R_mul`, `hit_iff_excess`, `hit_iff_excess_rpow`, `hit_iff_excess_c`, `pair_excess_gt_one`, `hit_two_seats`, `hit_wallSign_zero`, `wing_count` (a heavy sum is a "hit" in the Lean names).
+Lean names (17 declarations): `wall_law`, `wall_law_scale`, `block_wing`, `second_landing`, `mirror_open`, `never_heavy_of_X_c`, `never_heavy_of_X_ab`, `hit_c_and_larger`, `R_mul_X`, `X_eq`, `R_mul`, `hit_iff_excess`, `hit_iff_excess_rpow`, `hit_iff_excess_c`, `pair_excess_gt_one`, `hit_two_seats`, `hit_wallSign_zero`, `wing_count` (a heavy sum is a "hit" in the Lean names).
 
 **Pair-excess law** (proven by argument in the paper, not yet in Lean): if c > R(abc)^(1+e), each pair excess exceeds c^(e/(1+e)), so for e > 0, c < m^(1+1/e) with m the smallest pair excess. At e = 0 there are infinitely many heavy sums: 1 + (3^(2^k) - 1) = 3^(2^k).
+
+## The clock layers of a power (v1.1, proven by argument, checked by a separate reader)
+
+Family 1 + (r^m - 1) = r^m. Clock layer d of base r: the blocks whose first landing on r^n - 1 is at n = d (layer 1 = blocks of r - 1, layer 2 = new blocks of r + 1, layer 4 = those of r^2 + 1, ...).
+
+- Layer split: X(r^m - 1) = L(m) W(m), the wall lift L(m) dividing C_r m, and W(m) the product over layers d | m of what each layer lays twice on its own first landing.
+- Wall position: every odd layer-d block is p = dj + 1, one seat past a wall of d; when 3 | d it sits on the 6k+1 wing, otherwise both wings occur (base 2, layer 29: 233 and 1103 on 6k-1, 2089 on 6k+1).
+- The walls do not fix the depth: for every odd block p, every d >= 2 dividing p - 1 and every depth v, some base r < p^v puts p in layer d closing r^d - 1 at least v times.
+- The family through its layers: finitely many m above every height 1 + e exactly when W(m) < r^(em) for all large m, for every e > 0.
+- Blocks closing their own first landing twice, below 2 x 10^6 (exhaustive): base 2: 1093, 3511; base 3: 11, 1006003; base 5: 2, 20771, 40487; base 6: 66161, 534851; base 7: 5, 491531; base 10: 3, 487.
 
 ## Data
 
@@ -43,6 +57,7 @@ Exact integers (`check/OUTPUT_abc-wall-excess_v1.0_12-08-2026.txt`):
 - c > R(abc)^(1+e) at e = 1/10, 1/4, 1/2: 152, 30, 2 sums; 0 failures
 - wing seats per heavy sum: one in 288, two in 131
 - heaviest: 1 + 4374 = 4375 (R = 210, height 1.567887)
+- seats closed twice (a <= b): all three in 290 heavy sums, exactly b and c in 129
 
 Worked: 2 + 3^10 * 109 = 23^5, R(abc) = 15042, X(c) = 279841 > R(a)R(b) = 654.
 
@@ -50,20 +65,21 @@ Worked: 2 + 3^10 * 109 = 23^5, R(abc) = 15042, X(c) = 279841 > R(a)R(b) = 654.
 
 On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and a heavy sum is an abc hit. The abc statement (Masser and Oesterle, 1985): for every e > 0 only finitely many coprime triples have c > rad(abc)^(1+e). By Theorem A it holds exactly when, for every e > 0, only finitely many wall sums have X(abc) > ab c^(e/(1+e)).
 
-**The open step, in the author's terms:** a bound X(a)X(b)X(c) <= K(e) ab c^(e/(1+e)) for every wall sum, equivalently a lower bound on the wall radical of the mirror seat c - a when a and c carry large excess. This repository does not prove it. The attack continues; later editions will be added here.
+**The open step, in the author's terms:** a bound X(a)X(b)X(c) <= K(e) ab c^(e/(1+e)) for every wall sum, equivalently a lower bound on the wall radical of the mirror seat c - a when a and c carry large excess. This repository does not prove it; it is equivalent to the abc statement itself. On the family 1 + (r^m - 1) = r^m, the twice-closing blocks are what the standard line calls base-r Wieferich primes, and the open step is the growth of W(m). The attack continues; later editions will be added here.
 
 ## How to reproduce
 
     python3 check/abc_wall_check_v1.0_12-08-2026.py        # needs numpy
     python3 paper/worked-example_v1.0_12-08-2026.py        # needs sympy
+    python3 check/clock_layers_check_v1.1_12-08-2026.py     # needs sympy
     cd lean && lake exe cache get && lake build
     ./GATE.sh                                               # from the repository root
 
 ## Layout
 
-- `paper/`: `abc-wall-excess_v1.0_12-08-2026.tex` and `.pdf`; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
-- `lean/`: `AbcWall.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`
-- `check/`: `abc_wall_check_v1.0_12-08-2026.py` and its output
+- `paper/`: `abc-wall-excess_v1.1_12-08-2026.tex` and `.pdf` (current), v1.0 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
+- `lean/`: `AbcWall.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`
+- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py` and their outputs
 - `GATE.sh`, `LICENSE`, `README.md`
 
 ## Rights

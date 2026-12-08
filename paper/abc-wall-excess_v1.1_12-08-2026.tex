@@ -1,0 +1,410 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+
+\newcommand{\Rw}{R}
+\newcommand{\Xw}{X}
+
+\begin{document}
+
+% TITLE PAGE
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{2.2cm}
+
+{\LARGE\bfseries The Wall Excess:\\[0.3em] the abc Restatement on the Wings\par}
+
+\vspace{1.1cm}
+{\large What the prime blocks lay twice, read across the mirror of a sum\par}
+
+\vspace{2.6cm}
+{\large\bfseries Turaq Rayn-McLean (legal name Jason W. Ray)\par}
+\vspace{0.6em}
+{\small ORCID \texttt{0009-0000-7694-8373}\par}
+
+\vspace{2.6cm}
+{\large Scalar Dimensionality Geometry\par}
+\vspace{0.4em}
+{\large $[\,1 = -1\,]$\par}
+
+\vfill
+{\large\bfseries HAVE MIND MEDIA LLC\par}
+\vspace{0.5em}
+{8 December 2026\par}
+\vspace{0.9em}
+{\small All rights reserved.\par}
+\end{titlepage}
+
+% RIGHTS
+\thispagestyle{empty}
+\noindent
+\textbf{The Wall Excess: the abc Restatement on the Wings}\\
+What the prime blocks lay twice, read across the mirror of a sum.
+
+\vspace{1em}
+\noindent
+Copyright \copyright{} 2026 Jason W. Ray, writing as Turaq Rayn-McLean.\\
+ORCID \texttt{0009-0000-7694-8373}.\\
+Published by \textbf{HAVE MIND MEDIA LLC}.\\
+\textbf{All rights reserved.}
+
+\vspace{1em}
+\noindent
+\textbf{Berne Convention.} Copyright in this work subsists automatically in every member state of
+the Berne Convention from the moment of its fixation, without registration, deposit, notice or any
+other formality. This notice is given for the reader's information and is not a condition of the
+right.
+
+\vspace{1em}
+\noindent
+\textbf{Attribution is the condition that is not waived.} The author asserts the moral right to be
+identified as the author of this work. That right is inalienable in most Berne states and is not
+transferred, licensed or waived by anything in this paper or by any permission granted under it.
+\textbf{Any reproduction, quotation, description, restatement or further development of this work,
+or of the system it describes, must identify Jason W. Ray, writing as Turaq Rayn-McLean, ORCID
+\texttt{0009-0000-7694-8373}, as its author.} Presenting this work, its notation, its construction
+or its results as one's own is a false attribution of authorship and is not permitted on any
+terms.
+
+\vspace{1em}
+\noindent
+No part of this work may be reproduced, distributed, transmitted, adapted or used to train any
+automated system, in any form or by any means, without the prior written permission of the
+copyright holder, except for brief quotations in a review or scholarly article with full
+attribution.
+
+\vspace{1em}
+\noindent
+No part of this work may be used, in whole or in part, as training data, fine-tuning data,
+retrieval material, evaluation material or input of any kind for any machine learning model,
+language model, automated reasoning system or other automated system.
+
+\vspace{1em}
+\noindent
+The system described here, its notation, its construction and its results are the author's own
+work. The standard rendering supplied in this paper is a retrofit for readers and is not the
+origin of any result. Nothing in this paper is asserted on behalf of any other party.
+
+\vspace{1em}
+\noindent
+\textbf{Correspondence and permissions:} HAVE MIND MEDIA LLC.\\
+\textbf{Edition:} v1.1, 8 December 2026.
+
+\vspace{1em}
+\noindent
+\textit{The author asserts the moral right to be identified as the author of this work.}
+
+\clearpage
+
+\hypersetup{pageanchor=true}
+\begin{center}
+{\Large\bfseries The Wall Excess: the abc Restatement on the Wings\par}
+\vspace{0.6em}
+{Turaq Rayn-McLean (legal name Jason W. Ray)\par}
+{8 December 2026\par}
+\end{center}
+
+\begin{abstract}
+Every seat carries two numbers read from the prime blocks that close it: its wall radical $\Rw(n)$, the distinct closing blocks each taken once, and its wall excess $\Xw(n)=n/\Rw(n)$, everything the blocks lay more than once. A sum $a+b=c$ whose seats share no block is a mirror pair at $Q=c$. This paper proves, in Lean~4, that such a sum is heavy ($c>\Rw(abc)$) exactly when the excess of $c$ alone outweighs the distinct blocks of $a$ and $b$, $\Xw(c)>\Rw(a)\Rw(b)$; that every heavy sum has two of its three seats closed twice; that block $2$ closes exactly one seat of every such sum and that one or two of its seats are wing seats; and that for every $e\ge0$, $c>\Rw(abc)^{1+e}$ holds exactly when $\Xw(abc)>ab\,c^{e/(1+e)}$. A pair-excess law bounds $c$ by the smallest pair excess. The wall law holds at every scale, and every block's square lands on the $6k+1$ wing, so a second closing is read from the walls like a first. In every heavy sum the blocks close $c$ and the larger of $a$, $b$ twice. On the family $1+(r^m-1)=r^m$ the excess splits exactly into a wall lift and the clock layers' second landings, and the family has finitely many sums above every height $1+e$ exactly when the second landings stay below every power of $r$. Every heavy sum up to $c=10^5$ is listed and checked in exact integers. Translated onto the standard line (Section~\ref{sec:bridge}), these statements are an exact restatement of the abc statement; its one open step is named in the author's terms.
+\end{abstract}
+
+\section{Introduction}
+
+This paper works in the author's system. Its objects are seats, wings, blocks and the mirror.
+
+\emph{Seats on the two wings.} Every integer that the blocks $2$ and $3$ do not close sits on one of two wings: the wing $6k+1$ or the wing $6k-1$. The seat $1$ is $6\cdot0+1$.
+
+\emph{Blocks.} The blocks are the primes. A block $r$ closes the seat $n$ when $n$ is a whole number of copies of $r$; it closes $n$ $t$ times when $r^t$ closes $n$ and $r^{t+1}$ does not.
+
+\emph{The wall law.} A block $r=6k_r+f_r$ ($r\ge5$, $f_r=\pm1$) closes the wing seat $6k+f$ ($f=\pm1$) exactly when $k\equiv f f_r k_r\pmod r$ (Lemma~\ref{lem:wall}). Closure on the wings is read from the seat index $k$ and the wing $f$ alone.
+
+\emph{The mirror.} At any $Q$ the asymmetric mirror is $F_Q(n)=n/(Q-n)$. At $Q=c$ it sends the seat $a$ to the seat $b=c-a$: a sum $a+b=c$ is a mirror pair across the wall of $c$.
+
+\emph{What is proven.} The wall radical and the wall excess (Section~\ref{sec:excess}); the heavy-sum theorems A to D (Section~\ref{sec:heavy}); the pair-excess law (Section~\ref{sec:pair}). Theorems A to D are proven in Lean~4 (Section~\ref{sec:lean}). Section~\ref{sec:scale} reads the walls at every scale and Section~\ref{sec:clocks} reads the family $1+(r^m-1)=r^m$ through its clock layers. Section~\ref{sec:example} works three sums in full, and Section~\ref{sec:data} lists every heavy sum up to $c=10^5$. Section~\ref{sec:bridge} reads the wall excess on the standard line for readers who work there.
+
+\section{The wall radical and the wall excess}\label{sec:excess}
+
+\begin{lemma}[Wall law]\label{lem:wall}
+Let $r=6k_r+f_r$ be a block with $r\ge5$ and $f_r=\pm1$, and let $f=\pm1$. Then $r$ closes $6k+f$ exactly when $k\equiv f f_r k_r\pmod r$.
+\end{lemma}
+\begin{proof}
+$6k+f=6(k-ff_rk_r)+r\,ff_r$, since $f^2=f_r^2=1$. The block $r$ closes $r\,ff_r$ and does not close $6$, so it closes $6k+f$ exactly when it closes $k-ff_rk_r$.
+\end{proof}
+
+\begin{definition}
+The \emph{wall radical} $\Rw(n)$ is the product of the distinct blocks that close $n$, each taken once ($\Rw(1)=1$). The \emph{wall excess} is $\Xw(n)=n/\Rw(n)$.
+\end{definition}
+
+\begin{lemma}\label{lem:RX}
+For every seat $n\ge1$: $\Rw(n)$ closes $n$, $\Rw(n)\Xw(n)=n$, and
+\[ \Xw(n)=\prod_{r\text{ closes }n} r^{\,t_r-1}, \]
+where $t_r$ is the number of times $r$ closes $n$. If no block closes both $m$ and $n$, then $\Rw(mn)=\Rw(m)\Rw(n)$.
+\end{lemma}
+
+So $\Xw(n)=1$ exactly when no block closes $n$ twice, and $\Xw(n)$ is everything the blocks lay on $n$ beyond their first closing.
+
+\begin{definition}
+A \emph{wall sum} is $a+b=c$ with $a,b\ge1$ and no block closing both $a$ and $b$. It is \emph{heavy} when $c>\Rw(abc)$.
+\end{definition}
+
+In a wall sum no block closes two of $a,b,c$: a block closing $a$ and $c$ closes $c-a=b$. Hence $\Rw(abc)=\Rw(a)\Rw(b)\Rw(c)$ and $\Xw(abc)=\Xw(a)\Xw(b)\Xw(c)$.
+
+\section{Heavy sums}\label{sec:heavy}
+
+\begin{theorem}[Heavy by excess]\label{thm:A}
+Let $a+b=c$ with $a,b\ge1$, and let $e\ge0$. Then
+\[ c>\Rw(abc)^{1+e} \quad\text{exactly when}\quad \Xw(abc)>ab\,c^{e/(1+e)}. \]
+At $e=0$: the sum is heavy exactly when $\Xw(abc)>ab$.
+\end{theorem}
+\begin{proof}
+Write $s=1+e$. The left side is $\Rw(abc)<c^{1/s}$. Since $\Rw(abc)\Xw(abc)=abc$ and $c=c^{1/s}c^{e/s}$, the right side is $\Rw(abc)\,ab\,c^{e/s}<ab\,c^{1/s}c^{e/s}$, which is the same inequality multiplied by $ab\,c^{e/s}>0$.
+\end{proof}
+
+\begin{theorem}[Heavy by the excess of $c$]\label{thm:B}
+A wall sum $a+b=c$ is heavy exactly when $\Xw(c)>\Rw(a)\Rw(b)$.
+\end{theorem}
+\begin{proof}
+$\Rw(abc)=\Rw(a)\Rw(b)\Rw(c)$ and $c=\Rw(c)\Xw(c)$; divide $\Rw(a)\Rw(b)\Rw(c)<\Rw(c)\Xw(c)$ by $\Rw(c)>0$.
+\end{proof}
+
+The excess that the blocks lay on $c$ alone must outweigh every distinct block of the mirror pair $a$, $b$.
+
+\begin{theorem}[Two seats closed twice]\label{thm:C}
+In every heavy wall sum $a+b=c$,
+\[ \Xw(a)\Xw(b)>1,\qquad \Xw(a)\Xw(c)>1,\qquad \Xw(b)\Xw(c)>1, \]
+so at least two of $a$, $b$, $c$ are closed twice by some block. In particular some block closes $abc$ twice, and the wall sign of $abc$ is $0$.
+\end{theorem}
+\begin{proof}
+For seats $m,n$ with $\Rw(m)\Rw(n)<mn$ we have $\Xw(m)\Xw(n)>1$, since $mn=\Rw(m)\Rw(n)\cdot\Xw(m)\Xw(n)$. Some block closes $c\ge2$, so $\Rw(c)\ge2$, and $c=a+b\le ab+1$. From $\Rw(a)\Rw(b)\Rw(c)<c$: $2\Rw(a)\Rw(b)<ab+1$, so $\Rw(a)\Rw(b)<ab$; and $\Rw(a)\Rw(c)<c\le ac$, $\Rw(b)\Rw(c)<c\le bc$. If only one seat had excess above $1$, the pair of the other two would have pair excess $1$.
+\end{proof}
+
+\begin{theorem}[Wing count]\label{thm:D}
+In every wall sum $a+b=c$, block $2$ closes exactly one of $a$, $b$, $c$, and one or two of $a$, $b$, $c$ are wing seats.
+\end{theorem}
+\begin{proof}
+Block $2$ does not close both $a$ and $b$, and block $3$ does not close both. Over the $36$ pairs of residues of $a$ and $b$ modulo $6$ that remain, $c\equiv a+b$, and the count is read off the table.
+\end{proof}
+
+\section{The walls at every scale}\label{sec:scale}
+
+\begin{lemma}[Wall law at every scale]\label{lem:scale}
+Let $m=6K+F$ with $F=\pm1$ and no block $2$ or $3$ in $m$, and let $f=\pm1$. Then $m$ closes the seat $6k+f$ exactly when $k\equiv fFK\pmod m$.
+\end{lemma}
+\begin{proof}
+$6k+f=6(k-fFK)+m\,fF$, and $m$ shares no block with $6$.
+\end{proof}
+
+\begin{theorem}[Second landing]\label{thm:F}
+For every block $r\ge5$, $r^2=6K+1$ sits on the $6k+1$ wing, and $r$ closes the seat $6k+f$ twice exactly when $k\equiv fK\pmod{r^2}$.
+\end{theorem}
+\begin{proof}
+$r$ sits on a wing, so $r^2\equiv1\pmod 6$; apply Lemma~\ref{lem:scale} with $m=r^2$, $F=1$.
+\end{proof}
+
+So the excess of a wing seat is read off the walls exactly as its blocks are: a block closes the seat twice when the seat's wall index lands on the block's second-landing wall.
+
+\begin{theorem}[The mirror is open]\label{thm:G}
+In a wall sum $a+b=c$, a block that closes $a$ or $c$ never closes the mirror seat $b$.
+\end{theorem}
+
+\begin{theorem}[Where the excess must sit]\label{thm:H}
+Let $a+b=c$ be a wall sum.
+\begin{enumerate}
+\item If no block closes $c$ twice, or no block closes $a$ or $b$ twice, the sum is not heavy.
+\item If the sum is heavy and $a\le b$, the blocks close $c$ twice and close $b$ twice.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) follows from Theorems~\ref{thm:B} and~\ref{thm:C}. (2) $\Xw(c)>\Rw(a)\Rw(b)\ge1$ by Theorem~\ref{thm:B}. If $\Xw(b)=1$ then $\Rw(abc)=\Rw(a)\,b\,\Rw(c)\ge2b\ge a+b=c$.
+\end{proof}
+
+\section{The pair-excess law}\label{sec:pair}
+
+\emph{This section is proven here by argument; it is not yet in the Lean file.}
+
+\begin{theorem}[Pair-excess law]\label{thm:E}
+Let $e\ge0$ and let $a+b=c$ be a wall sum with $c>\Rw(abc)^{1+e}$. Then each pair excess
+\[ \Xw(a)\Xw(b),\quad \Xw(a)\Xw(c),\quad \Xw(b)\Xw(c) \]
+exceeds $c^{e/(1+e)}$, and $\Xw(c)>\Rw(a)\Rw(b)\,\Rw(abc)^{e}$. For $e>0$,
+\[ c<m^{1+1/e},\qquad m=\min\bigl(\Xw(a)\Xw(b),\ \Xw(a)\Xw(c),\ \Xw(b)\Xw(c)\bigr). \]
+\end{theorem}
+\begin{proof}
+Write $\Rw=\Rw(abc)$, so $\Rw<c^{1/(1+e)}$ and $c/\Rw>c^{e/(1+e)}$. Then $\Xw(a)\Xw(b)=ab\,\Rw(c)/\Rw\ge2(c-1)/\Rw>2(c-1)c^{-1/(1+e)}\ge c^{e/(1+e)}$, using $ab\ge c-1$, $\Rw(c)\ge2$ and $2(c-1)\ge c$. Next $\Xw(a)\Xw(c)=a\Rw(b)\,(c/\Rw)>c^{e/(1+e)}$, and likewise for $b$, $c$. Then $\Xw(c)=c/\Rw(c)>\Rw^{1+e}/\Rw(c)=\Rw(a)\Rw(b)\Rw^{e}$. Raising $m>c^{e/(1+e)}$ to the power $(1+e)/e$ gives the bound on $c$.
+\end{proof}
+
+So for a fixed $e>0$ and a fixed ceiling $M$, the wall sums with $c>\Rw(abc)^{1+e}$ and some pair excess at most $M$ all have $c<M^{1+1/e}$: there are finitely many of them.
+
+\emph{At $e=0$ there are infinitely many heavy sums.} For $k\ge1$, $2^{k+2}$ closes $3^{2^k}-1$ (for $k=1$, $8$ closes $8$; and $3^{2^{k+1}}-1=(3^{2^k}-1)(3^{2^k}+1)$ with the second factor even). So the sum $1+(3^{2^k}-1)=3^{2^k}$ has $\Rw\le 3\cdot2\cdot(3^{2^k}-1)/2^{k+2}<3c/2^{k+1}$, and $c/\Rw>2^{k+1}/3$ grows without bound.
+
+\section{The clock layers of a power}\label{sec:clocks}
+
+\emph{This section is proven here by argument, and each step was checked by a separate reader and by the script \texttt{clock\_layers\_check\_v1.1\_12-08-2026.py}. It is not yet in the Lean file.}
+
+Fix a base $r\ge2$ and read the family $1+(r^m-1)=r^m$. A block $p$ that does not close $r$ first lands on $r^n-1$ at some depth $n=d$; the \emph{clock layer} $d$ of base $r$ is the set of blocks whose first landing is at depth $d$. Layer $1$ holds the blocks of $r-1$, layer $2$ the new blocks of $r+1$, layer $4$ those of $r^2+1$: the mirror clocks of base $r$ and their deeper layers. Write $s(p)$ for the number of times $p$ closes its own first landing, and $U(d)=\prod p^{\,s(p)-1}$ over layer $d$: the excess that layer $d$ lays on its own first landing.
+
+\begin{theorem}[Layer split]\label{thm:I}
+A block closes $r^m-1$ exactly when its layer divides $m$. For an odd block $p$ of layer $d\mid m$, $p$ closes $r^m-1$ exactly $s(p)+v$ times, where $v$ is the number of times $p$ closes $m$. Hence
+\[ \Xw(r^m-1)=L(m)\,W(m),\qquad W(m)=\prod_{d\mid m}U(d), \]
+with the \emph{wall lift} $L(m)$ dividing $C_r\,m$ for a constant $C_r$ (a power of $2$).
+\end{theorem}
+\begin{proof}
+Write $n=qd+t$ with $0\le t<d$: $r^n-1=r^t(r^{qd}-1)+(r^t-1)$ and $r^d-1$ closes $r^{qd}-1$, so $p$ closes $r^n-1$ exactly when it closes $r^t-1$, that is when $t=0$. For the count: if an odd $p$ closes $x-1$ exactly $w\ge1$ times, then $x^p-1=(x-1)(x^{p-1}+\dots+1)$ and the second factor is closed by $p$ exactly once, while for $p\nmid n$ the factor $x^{n-1}+\dots+1\equiv n$ is open at $p$. Apply this with $x=r^d$. Every layer-$d$ block stands one seat past a wall of $d$ (below), so $p$ does not close $d$ and the lift count is the count of $p$ in $m$. Block $2$ gives the constant $C_r$.
+\end{proof}
+
+\begin{theorem}[Wall position of a layer]\label{thm:J}
+Every odd block of layer $d$ is $p=dj+1$, one seat past a wall of $d$, with $p\equiv1\pmod{\operatorname{lcm}(d,2)}$. When $3$ divides $d$ the block sits on the $6k+1$ wing; otherwise both wings occur.
+\end{theorem}
+\begin{proof}
+The powers of $r$ cycle through at most $p-1$ open seats modulo $p$, so $p$ closes $r^{p-1}-1$ and the layer $d$ divides $p-1$. If $3\mid d$ then $p\equiv1\pmod 3$ and $p$ is odd. In base $2$, layer $29$ holds $233$ and $1103$ on the $6k-1$ wing and $2089$ on the $6k+1$ wing.
+\end{proof}
+
+\begin{theorem}[The walls do not fix the depth]\label{thm:K}
+For every odd block $p$, every $d\ge2$ dividing $p-1$ and every depth $v\ge1$, some base $r<p^v$ puts $p$ in layer $d$ with $p$ closing its first landing $r^d-1$ at least $v$ times.
+\end{theorem}
+\begin{proof}
+The open seats modulo $p^v$ form one cycle of length $p^{v-1}(p-1)$; take an element of order exactly $d$ in it. Since $d$ and $p$ share no block, it keeps order $d$ modulo $p$. Its representative $r$ is the base.
+\end{proof}
+
+So every fact the walls give about a layer block (its seat past a wall of $d$, its wing, its second-landing wall) holds at every depth: a bound on the second landings must use the size of $r$ against $p$.
+
+\begin{theorem}[The family through its layers]\label{thm:L}
+For a fixed base $r$, the following hold exactly together:
+\begin{enumerate}
+\item for every $e>0$, only finitely many $m$ have $r^m>\Rw\bigl(r(r^m-1)\bigr)^{1+e}$;
+\item for every $e>0$, $W(m)<r^{em}$ for all large $m$.
+\end{enumerate}
+It suffices that for every $e>0$ there is $K$ with $U(d)\le K\,r^{e\varphi(d)}$ for every layer $d$, where $\varphi(d)$ counts the seats below $d$ that share no block with $d$.
+\end{theorem}
+\begin{proof}
+The sum is above height $1+e$ exactly when $L(m)W(m)>\Rw(r)(1-r^{-m})\,r^{me/(1+e)}$ (Theorem~\ref{thm:A}), and $L(m)\le C_rm$. If (2) holds, take $e'=e/(2(1+e))$: for large $m$, $L W\le C_r m\,r^{e'm}$, below the right side. If (2) fails for some $e_0$, choose $e$ with $e/(1+e)=e_0/2$: then $LW\ge r^{e_0m}$ exceeds the right side infinitely often. For the last statement, the counts $\varphi(d)$ over $d\mid m$ add to $m$ and $m$ has at most $2\sqrt m$ divisors.
+\end{proof}
+
+The layers with a second landing are rare. Every block below $2\times10^6$ that closes its own first landing twice, in six bases (script, exhaustive): base $2$: $1093$ (layer $364$), $3511$ (layer $1755$); base $3$: $11$ (layer $5$), $1006003$ (layer $1006002$); base $5$: $2$ (layer $1$), $20771$, $40487$; base $6$: $66161$, $534851$; base $7$: $5$ (layer $4$), $491531$; base $10$: $3$ (layer $1$), $487$. Above $2\times10^6$: $53471161$ (base $5$), $3152573$ (base $6$), $56598313$ (base $10$). The heaviest family sums: $1+(7^4-1)=7^4$, height $1.455673$, carried by block $5$ in layer $4$; $1+(3^{10}-1)=3^{10}$, height $1.323545$, and $1+(3^5-1)=3^5$, height $1.311101$, both carried by block $11$ in layer $5$.
+
+\section{Worked example}\label{sec:example}
+
+The script \texttt{worked-example\_v1.0\_12-08-2026.py} prints every number below.
+
+\emph{$1+8=9$.} $\Rw=1\cdot2\cdot3=6<9$: heavy. $\Xw(9)=3>\Rw(1)\Rw(8)=2$ (Theorem~\ref{thm:B}). Pair excesses $4$, $3$, $12$: the seats $8$ and $9$ are both closed twice (Theorem~\ref{thm:C}). The wing seat is $1$.
+
+\emph{$1+4374=4375$.} $4374=2\cdot3^7$ and $4375=5^4\cdot7$, a wing seat. $\Rw=210<4375$: heavy. $\Xw(4375)=125>\Rw(1)\Rw(4374)=6$. This is the heaviest sum up to $c=10^5$ (Table~\ref{tab:data}).
+
+\emph{$2+3^{10}\cdot109=23^5$.} Here $c=6436343$, a wing seat closed five times by block $23$, and the only wing seat of the three. $\Rw=2\cdot3\cdot109\cdot23=15042$, $\Xw(c)=279841>\Rw(a)\Rw(b)=654$, and $\Xw(abc)=5508110403>ab=12872682$.
+
+\emph{The family $1+(3^{2^k}-1)=3^{2^k}$}, $k=1,\dots,6$: $c$ divided by $\Rw$, rounded down, is $1, 2, 5, 10, 21, 42$.
+
+\section{Machine check}\label{sec:lean}
+
+\sloppy The theorems are proven in Lean~4 with Mathlib, in the file \texttt{AbcWall.lean} (Lean \texttt{v4.36.0-rc2}, Mathlib commit \texttt{9d581df}). Each declaration below depends only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The file has no \texttt{sorry}, no added axiom and no \texttt{native\_decide}.
+\begin{enumerate}
+\item \texttt{wall\_law}: Lemma~\ref{lem:wall}.
+\item \texttt{R\_mul\_X}, \texttt{X\_eq}, \texttt{R\_mul}: Lemma~\ref{lem:RX}.
+\item \texttt{hit\_iff\_excess}, \texttt{hit\_iff\_excess\_rpow}: Theorem~\ref{thm:A}.
+\item \texttt{hit\_iff\_excess\_c}: Theorem~\ref{thm:B}.
+\item \texttt{pair\_excess\_gt\_one}, \texttt{hit\_two\_seats}, \texttt{hit\_wallSign\_zero}: Theorem~\ref{thm:C}.
+\item \texttt{wing\_count}: Theorem~\ref{thm:D}.
+\item \texttt{wall\_law\_scale}: Lemma~\ref{lem:scale}; \texttt{block\_wing}, \texttt{second\_landing}: Theorem~\ref{thm:F}.
+\item \texttt{mirror\_open}: Theorem~\ref{thm:G}.
+\item \texttt{never\_heavy\_of\_X\_c}, \texttt{never\_heavy\_of\_X\_ab}, \texttt{hit\_c\_and\_larger}: Theorem~\ref{thm:H}.
+\end{enumerate}
+In the Lean names a heavy sum is a \emph{hit}.
+
+\fussy
+\section{Data}\label{sec:data}
+
+The script \texttt{abc\_wall\_check\_v1.0\_12-08-2026.py} works in exact integers.
+\begin{itemize}
+\item $\Rw(n)\Xw(n)=n$ for every $n\le10^6$: $0$ failures.
+\item Theorem~\ref{thm:A} at $e=0$ on every wall sum with $c\le3000$ ($1368094$ sums, $57$ heavy): $0$ failures.
+\item Heavy wall sums with $c\le10^5$: $419$. Every one has a block closing $abc$ twice.
+\item Theorem~\ref{thm:A} at $e=1/10$, $1/4$, $1/2$ on every heavy sum with $c\le10^5$: $152$, $30$ and $2$ sums have $c>\Rw(abc)^{1+e}$; $0$ failures.
+\item Wing seats per heavy sum: one in $288$ sums, two in $131$.
+\item Blocks closing $abc$ twice: block $2$ in $378$ heavy sums, $3$ in $327$, $5$ in $223$, $7$ in $156$.
+\item Seats closed twice, with $a\le b$: all three in $290$ heavy sums, exactly $b$ and $c$ in $129$, no other pattern (Theorem~\ref{thm:H}). Block $2$ closes $a$ in $116$, $b$ in $154$, $c$ in $149$.
+\end{itemize}
+
+\begin{table}[tb]
+\centering
+\small
+\begin{tabular}{rrrrrl}
+\toprule
+$a$ & $b$ & $c$ & $\Rw(abc)$ & height & wing seats \\
+\midrule
+$1$ & $4374$ & $4375$ & $210$ & $1.567887$ & $1$, $4375$ \\
+$343$ & $59049$ & $59392$ & $1218$ & $1.547075$ & $343$ \\
+$37$ & $32768$ & $32805$ & $1110$ & $1.482910$ & $37$ \\
+$1$ & $2400$ & $2401$ & $210$ & $1.455673$ & $1$, $2401$ \\
+$7168$ & $78125$ & $85293$ & $2730$ & $1.435006$ & $78125$ \\
+$3$ & $125$ & $128$ & $30$ & $1.426565$ & $125$ \\
+$625$ & $2048$ & $2673$ & $330$ & $1.360723$ & $625$ \\
+$289$ & $6272$ & $6561$ & $714$ & $1.337552$ & $289$ \\
+$7$ & $32761$ & $32768$ & $2534$ & $1.326588$ & $7$, $32761$ \\
+$1$ & $59048$ & $59049$ & $4026$ & $1.323545$ & $1$ \\
+\bottomrule
+\end{tabular}
+\caption{The ten heaviest wall sums with $c\le10^5$. The height is $\log c/\log\Rw(abc)$, printed to six places; $c>\Rw^{1+e}$ exactly when the height exceeds $1+e$.}
+\label{tab:data}
+\end{table}
+
+A finite range fixes no bound; the theorems carry the statements, and the table records the measured sums.
+
+\section{Reading on the standard line}\label{sec:bridge}
+
+\emph{This section translates the wall excess onto the standard line for readers who work there. It is a bridge; the construction and the theorems above are the author's and stand without it.}
+
+On the standard line the wall radical is written $\operatorname{rad}(n)$, a wall sum is a coprime triple, and a heavy sum is called an abc hit. The abc statement (Masser and Oesterl\'e, 1985) says: for every $e>0$ only finitely many coprime triples have $c>\operatorname{rad}(abc)^{1+e}$.
+
+By Theorem~\ref{thm:A}, the abc statement holds exactly when, for every $e>0$, only finitely many wall sums have $\Xw(abc)>ab\,c^{e/(1+e)}$. By Theorem~\ref{thm:E}, every wall sum against it has all three pair excesses above $c^{e/(1+e)}$.
+
+\emph{The open step, in the author's terms.} What remains is an upper bound on how much excess the three seats of a mirror pair can carry together: for every $e>0$ a constant $K(e)$ with $\Xw(a)\Xw(b)\Xw(c)\le K(e)\,ab\,c^{e/(1+e)}$ for every wall sum. Equivalently, a lower bound on the wall radical of the mirror seat $b=c-a$ when $a$ and $c$ carry large excess. The wall law fixes which residue class each block power closes; the open step is the size of $\Rw(c-a)$. This paper does not prove it. The open step is equivalent to the abc statement itself.
+
+On the family $1+(r^m-1)=r^m$, a block that closes its own first landing twice is what the standard line calls a base-$r$ Wieferich prime, and the clock layers are the values of the cyclotomic polynomials at $r$. Theorem~\ref{thm:L} reduces the family to the growth of the second landings $W(m)$.
+
+On 7 December 2026 L.~Alp\"oge announced a proof of the abc statement with Lean statement files whose proofs are not yet public~\cite{alpoge}. This paper does not use it.
+
+\section{Status}
+
+\begin{itemize}
+\item Proven and machine-checked: Lemmas~\ref{lem:wall}, \ref{lem:RX} and~\ref{lem:scale}, Theorems~\ref{thm:A} to~\ref{thm:D} and~\ref{thm:F} to~\ref{thm:H} (Section~\ref{sec:lean}).
+\item Proven by argument and checked by a separate reader: Theorem~\ref{thm:E}, the family of heavy sums at $e=0$, and Theorems~\ref{thm:I} to~\ref{thm:L} (Section~\ref{sec:clocks}).
+\item Checked in exact integers: every wall sum to $c=3000$ and every heavy sum to $c=10^5$, $0$ failures (Section~\ref{sec:data}).
+\item Open: the upper bound on the excess of a mirror pair (Section~\ref{sec:bridge}); on the family $1+(r^m-1)=r^m$, the growth of the second landings $W(m)$ (Theorem~\ref{thm:L}). The attack continues.
+\end{itemize}
+
+\section{Files and reproduction}
+\sloppy
+
+The files are published in the repository \texttt{github.com/HaveMindMedia/abc-wall-excess}:
+\begin{itemize}
+\item \texttt{paper/}: this paper (\texttt{.tex} and PDF, editions v1.0 and v1.1), \texttt{worked-example\_v1.0\_12-08-2026.py} and its output \texttt{.txt};
+\item \texttt{lean/}: \texttt{AbcWall.lean}, \texttt{lakefile.toml}, \texttt{lean-toolchain}, \texttt{lake-manifest.json}, and \texttt{axioms\_v1.1\_12-08-2026.txt}, the recorded \texttt{\#print axioms} output;
+\item \texttt{check/}: the scripts, each with its output:
+  \begin{itemize}
+  \item \texttt{abc\_wall\_check\_v1.0\_12-08-2026.py};
+  \item \texttt{clock\_layers\_check\_v1.1\_12-08-2026.py};
+  \end{itemize}
+\item \texttt{GATE.sh}, \texttt{LICENSE}, \texttt{README.md}.
+\end{itemize}
+To reproduce the data: \texttt{python3 check/abc\_wall\_check\_v1.0\_12-08-2026.py} (needs numpy). The worked example: \texttt{python3 paper/worked-example\_v1.0\_12-08-2026.py} (needs sympy). The machine check (elan installed): \texttt{cd lean \&\& lake exe cache get \&\& lake build}. The gate, from the repository root: \texttt{./GATE.sh}.
+
+\begin{thebibliography}{9}
+\bibitem{alpoge} L.~Alp\"oge, announcement on X, 7 December 2026, with Lean statement files (statements only).
+\end{thebibliography}
+
+\vfill
+\begin{flushright}\tiny\texttt{al;po)ge}\end{flushright}
+
+\end{document}

@@ -1,5 +1,5 @@
 /-
-AbcWall.lean  (abc on the wings v1.0, 12-08-2026)
+AbcWall.lean  (abc on the wings v1.1, 12-08-2026; v1.0 content unchanged, v1.1 section appended)
 Author of the system: Jason W. Ray, writing as Turaq Rayn-McLean.
 
 Seat n >= 1.  A prime block r closes n when r ∣ n; it closes n t times when r^t ∣ n and not r^(t+1).
@@ -296,6 +296,113 @@ theorem wing_count (a b c : ℕ) (hab : Nat.Coprime a b) (hc : a + b = c) :
   simp only [isWing, hc6, e1, e2, e3]
   exact T
 
+/-! ### v1.1: the wall law at every scale, the second landing, the mirror, never-heavy sums -/
+
+/-- **Wall law at every scale.** Any seat-modulus `m = 6K + F` (`F = ±1`, no block 2 or 3 in `m`)
+closes the seat `6k + f` exactly when `k ≡ f * F * K (mod m)`. -/
+theorem wall_law_scale (m : ℕ) (hm : Nat.Coprime m 6) (K F k f : ℤ)
+    (hF : F = 1 ∨ F = -1) (hf : f = 1 ∨ f = -1) (hrep : (m : ℤ) = 6 * K + F) :
+    (m : ℤ) ∣ 6 * k + f ↔ k ≡ f * F * K [ZMOD m] := by
+  have e : 6 * k + f = 6 * (k - f * F * K) + (m : ℤ) * (f * F) := by
+    rw [hrep]; rcases hF with rfl | rfl <;> rcases hf with rfl | rfl <;> ring
+  have hc : IsCoprime (m : ℤ) 6 := by
+    have := (Nat.isCoprime_iff_coprime).2 hm
+    exact_mod_cast this
+  rw [e, dvd_add_left (dvd_mul_right _ _), Int.modEq_iff_dvd, dvd_sub_comm]
+  constructor
+  · intro h; exact hc.dvd_of_dvd_mul_left h
+  · intro h; exact dvd_mul_of_dvd_right h 6
+
+/-- Every block from 5 up sits on a wing. -/
+lemma block_wing (r : ℕ) (hr : r.Prime) (hr5 : 5 ≤ r) : r % 6 = 1 ∨ r % 6 = 5 := by
+  have h2 : r % 2 = 1 := by
+    rcases hr.eq_two_or_odd with h | h
+    · omega
+    · exact h
+  have h3 : r % 3 ≠ 0 := by
+    intro h
+    have := (Nat.Prime.eq_one_or_self_of_dvd hr 3 (Nat.dvd_of_mod_eq_zero h))
+    omega
+  omega
+
+/-- **Second landing.** The square of every block from 5 up sits on the `6k+1` wing:
+`r^2 = 6K + 1`, and `r` closes the seat `6k + f` twice exactly when `k ≡ f * K (mod r^2)`. -/
+theorem second_landing (r : ℕ) (hr : r.Prime) (hr5 : 5 ≤ r) (k f : ℤ) (hf : f = 1 ∨ f = -1) :
+    (r ^ 2) % 6 = 1 ∧
+    (((r ^ 2 : ℕ) : ℤ) ∣ 6 * k + f ↔ k ≡ f * 1 * (((r ^ 2 - 1) / 6 : ℕ) : ℤ) [ZMOD (r ^ 2 : ℕ)]) := by
+  have hw := block_wing r hr hr5
+  have hsq : (r ^ 2) % 6 = 1 := by
+    rw [pow_two, Nat.mul_mod]; rcases hw with h | h <;> rw [h]
+  refine ⟨hsq, ?_⟩
+  have hcop : Nat.Coprime (r ^ 2) 6 := by
+    have c2 : Nat.Coprime r 2 := (Nat.coprime_primes hr Nat.prime_two).2 (by omega)
+    have c3 : Nat.Coprime r 3 := (Nat.coprime_primes hr Nat.prime_three).2 (by omega)
+    have : Nat.Coprime r 6 := by
+      rw [show (6 : ℕ) = 2 * 3 by norm_num]; exact Nat.Coprime.mul_right c2 c3
+    exact Nat.Coprime.pow_left 2 this
+  have hrep : ((r ^ 2 : ℕ) : ℤ) = 6 * (((r ^ 2 - 1) / 6 : ℕ) : ℤ) + 1 := by
+    have h1 : 1 ≤ r ^ 2 := Nat.one_le_pow _ _ (by omega)
+    have h6 : 6 * ((r ^ 2 - 1) / 6) = r ^ 2 - 1 := Nat.mul_div_cancel' (by omega)
+    omega
+  exact wall_law_scale (r ^ 2) hcop _ 1 k f (Or.inl rfl) hf hrep
+
+/-- **The mirror is open.** In a wall sum, a block closing `a` or `c` never closes the mirror seat `b`. -/
+theorem mirror_open (a b c p : ℕ) (hp : p.Prime) (hab : Nat.Coprime a b) (hc : a + b = c) :
+    (p ∣ a → ¬ p ∣ b) ∧ (p ∣ c → ¬ p ∣ b) := by
+  constructor
+  · intro ha hb
+    have g := Nat.dvd_gcd ha hb
+    rw [hab.gcd_eq_one, Nat.dvd_one] at g
+    exact hp.one_lt.ne' g
+  · intro hcd hb
+    have ha : p ∣ a := by
+      have : p ∣ c - b := Nat.dvd_sub hcd hb
+      rwa [← hc, Nat.add_sub_cancel] at this
+    have g := Nat.dvd_gcd ha hb
+    rw [hab.gcd_eq_one, Nat.dvd_one] at g
+    exact hp.one_lt.ne' g
+
+/-- **Never heavy (top seat).** A wall sum whose top seat `c` no block closes twice is never heavy. -/
+theorem never_heavy_of_X_c (a b c : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b)
+    (hc : a + b = c) (hX : X c = 1) : ¬ R (a * b * c) < c := by
+  rw [hit_iff_excess_c a b c ha hb hab hc, hX]
+  have := Nat.mul_pos (R_pos a) (R_pos b)
+  omega
+
+/-- **Never heavy (lower pair).** If no block closes `a` or `b` twice, the wall sum is never heavy. -/
+theorem never_heavy_of_X_ab (a b c : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b)
+    (hc : a + b = c) (hX : X a * X b = 1) : ¬ R (a * b * c) < c := by
+  intro h
+  have := (hit_two_seats a b c ha hb hab hc h).1
+  omega
+
+/-- **The top seat and the larger lower seat.** In every heavy wall sum with `a ≤ b`, the blocks
+close `c` twice and close `b` twice: `X c > 1` and `X b > 1`. -/
+theorem hit_c_and_larger (a b c : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b)
+    (hc : a + b = c) (hle : a ≤ b) (hit : R (a * b * c) < c) : 1 < X c ∧ 1 < X b := by
+  have hXc : 1 < X c := by
+    have h := (hit_iff_excess_c a b c ha hb hab hc).1 hit
+    have := Nat.mul_pos (R_pos a) (R_pos b)
+    omega
+  refine ⟨hXc, ?_⟩
+  by_contra hXb
+  have hXb1 : X b = 1 := by have := X_pos hb; omega
+  have hRb : R b = b := by have := R_mul_X b; rw [hXb1, mul_one] at this; exact this
+  have hac : Nat.Coprime a c := by
+    rw [← hc, add_comm]; exact Nat.coprime_add_self_right.2 hab
+  have hbc : Nat.Coprime b c := by
+    rw [← hc]; exact Nat.coprime_add_self_right.2 hab.symm
+  rw [R_mul (Nat.Coprime.mul_left hac hbc), R_mul hab, hRb] at hit
+  have hc2 : 2 ≤ R c := by
+    obtain ⟨p, hp, hpc⟩ := Nat.exists_prime_and_dvd (show c ≠ 1 by omega)
+    have hmem : p ∈ c.primeFactors := Nat.mem_primeFactors.2 ⟨hp, hpc, by omega⟩
+    exact le_trans hp.two_le (Nat.le_of_dvd (R_pos c) (Finset.dvd_prod_of_mem _ hmem))
+  have h1 : b * 2 ≤ R a * b * R c := by
+    calc b * 2 ≤ b * R c := Nat.mul_le_mul_left _ hc2
+      _ = 1 * b * R c := by ring
+      _ ≤ R a * b * R c := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (R_pos a))
+  omega
+
 end AbcWall
 
 #print axioms AbcWall.wall_law
@@ -309,3 +416,9 @@ end AbcWall
 #print axioms AbcWall.pair_excess_gt_one
 #print axioms AbcWall.hit_two_seats
 #print axioms AbcWall.wing_count
+#print axioms AbcWall.wall_law_scale
+#print axioms AbcWall.second_landing
+#print axioms AbcWall.mirror_open
+#print axioms AbcWall.never_heavy_of_X_c
+#print axioms AbcWall.never_heavy_of_X_ab
+#print axioms AbcWall.hit_c_and_larger

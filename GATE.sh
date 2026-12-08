@@ -3,7 +3,7 @@
 # Nothing is deposited, posted or sent until this exits 0.
 cd "$(dirname "$0")"
 ROOT=$(pwd)
-V=v1.0_12-08-2026
+V=v1.1_12-08-2026
 TEX=paper/abc-wall-excess_$V.tex
 PDF=paper/abc-wall-excess_$V.pdf
 fail=0
@@ -38,7 +38,7 @@ grep -qiE "probab|likely|chance|random|heuristic" "$TEX" && bad "probability lan
 # 2. the standard line appears only in its bridge section
 bridge=$(grep -n "section{Reading on the standard line}" "$TEX" | cut -d: -f1)
 abs_end=$(grep -n "end{abstract}" "$TEX" | cut -d: -f1)
-STD='Masser|Oesterl|operatorname\{rad\}|abc statement|abc hit|coprime triple|Alp\\"oge|Mochizuki'
+STD='Masser|Oesterl|operatorname\{rad\}|abc statement|abc hit|coprime triple|Alp\\"oge|Mochizuki|Wieferich|cyclotomic|Fermat'
 n=$(awk -v a="$abs_end" -v b="$bridge" 'NR>a && NR<b' "$TEX" | grep -ciE "$STD")
 [ "$n" -eq 0 ] && ok "his theorems use no standard-line input" || bad "standard-line words before the bridge: $n"
 
@@ -63,10 +63,24 @@ for k in 1 2 5 10 21 42; do echo "$WOUT" | grep -q "c//R=$k " && ok "family c//R
 LOUT=$(cd lean && nice -n 20 lake env lean AbcWall.lean 2>&1)
 [ $? -eq 0 ] && ok "Lean file builds" || bad "Lean file does not build"
 grep -qE "\bsorry\b|^axiom|native_decide" lean/AbcWall.lean && bad "sorry/axiom/native_decide in Lean" || ok "no sorry, no axiom"
-for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_rpow R_mul hit_iff_excess_c pair_excess_gt_one hit_two_seats wing_count; do
+for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_rpow R_mul hit_iff_excess_c pair_excess_gt_one hit_two_seats wing_count wall_law_scale second_landing never_heavy_of_X_c never_heavy_of_X_ab hit_c_and_larger; do
   echo "$LOUT" | grep -q "'AbcWall.$th' depends on axioms: \[propext, Classical.choice, Quot.sound\]" && ok "axioms clean: $th" || bad "axioms not clean: $th"
   grep -q "$(echo $th | sed 's/_/\\\\_/g')" "$TEX" && ok "paper names $th" || bad "paper does not name $th"
 done
+
+echo "$LOUT" | grep -q "'AbcWall.mirror_open' depends on axioms: \[propext, Quot.sound\]" && ok "axioms clean: mirror_open" || bad "axioms not clean: mirror_open"
+grep -q "Edition:} v1.1" "$TEX" && ok "edition v1.1 on the rights page" || bad "edition not v1.1"
+grep -q "al;po)ge" "$TEX" && ok "last-page mark" || bad "last-page mark missing"
+
+# 4b. the clock-layer numbers reproduce
+COUT=$(cat check/OUTPUT_clock-layers_v1.1_12-08-2026.txt)
+for v in "{'abc': 290, 'bc': 129}" "{'a': 116, 'b': 154, 'c': 149}" "1093 (layer 364), 3511 (layer 1755)" "11 (layer 5), 1006003 (layer 1006002)" "2 (layer 1), 20771 (layer 10385), 40487 (layer 40486)" "66161 (layer 66160), 534851 (layer 106970)" "5 (layer 4), 491531 (layer 245765)" "3 (layer 1), 487 (layer 486)" "53471161 block True closes r^(p-1)-1 twice True" "3152573 block True closes r^(p-1)-1 twice True" "56598313 block True closes r^(p-1)-1 twice True" "m<=24: failures 0" "233 (-1), 1103 (-1), 2089 (+1)" "height 1.455673" "height 1.323545" "height 1.311101"; do
+  echo "$COUT" | grep -qF -- "$v" && ok "clock output: $v" || bad "clock output missing: $v"
+done
+for v in '$290$' '$129$' '$116$' '$154$' '$149$' 1006003 491531 56598313 53471161 3152573 1.455673 1.311101 '$2089$'; do
+  grep -qF -- "$v" "$TEX" && ok "paper carries $v" || bad "paper missing $v"
+done
+[ "${CLOCK_RERUN:-0}" = 1 ] && { (cd check && nice -n 20 python3 clock_layers_check_v1.1_12-08-2026.py) | diff -q - check/OUTPUT_clock-layers_v1.1_12-08-2026.txt >/dev/null && ok "clock script rerun = saved output" || bad "clock script rerun differs"; }
 
 # 5. the paper builds clean
 B=$(cd paper && nice -n 20 tectonic "$(basename "$TEX")" 2>&1)
