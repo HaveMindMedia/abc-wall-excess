@@ -3,7 +3,7 @@
 # Nothing is deposited, posted or sent until this exits 0.
 cd "$(dirname "$0")"
 ROOT=$(pwd)
-V=v1.5_12-08-2026
+V=v1.6_12-08-2026
 TEX=paper/abc-wall-excess_$V.tex
 PDF=paper/abc-wall-excess_$V.pdf
 fail=0
@@ -39,8 +39,9 @@ grep -qiE "probab|likely|chance|random|heuristic" "$TEX" && bad "probability lan
 bridge=$(grep -n "section{Reading on the standard line}" "$TEX" | cut -d: -f1)
 abs_end=$(grep -n "end{abstract}" "$TEX" | cut -d: -f1)
 STD='Masser|Oesterl|operatorname\{rad\}|abc statement|abc hit|coprime triple|Alp\\"oge|Mochizuki|Wieferich|cyclotomic|Fermat'
-n=$(awk -v a="$abs_end" -v b="$bridge" 'NR>a && NR<b' "$TEX" | grep -ciE "$STD")
-[ "$n" -eq 0 ] && ok "his theorems use no standard-line input" || bad "standard-line words before the bridge: $n"
+n=$(awk -v a="$abs_end" -v b="$bridge" 'NR>a && NR<b' "$TEX" | sed '/% GUIDE-START/,/% GUIDE-END/d' | grep -ciE "$STD")
+[ "$n" -eq 0 ] && ok "his theorems use no standard-line input (guide table is the bridge)" || bad "standard-line words before the bridge: $n"
+grep -q "own number system" "$TEX" && ok "the reader is told: own number system" || bad "no note to the reader"
 
 # 3. every number reproduces from the scripts
 OUT=$(cd check && nice -n 20 python3 abc_wall_check_v1.0_12-08-2026.py)
@@ -69,7 +70,7 @@ for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_
 done
 
 echo "$LOUT" | grep -q "'AbcWall.mirror_open' depends on axioms: \[propext, Quot.sound\]" && ok "axioms clean: mirror_open" || bad "axioms not clean: mirror_open"
-grep -q "Edition:} v1.5" "$TEX" && ok "edition v1.5 on the rights page" || bad "edition not v1.5"
+grep -q "Edition:} v1.6" "$TEX" && ok "edition v1.6 on the rights page" || bad "edition not v1.6"
 grep -q "al;po)ge" "$TEX" && ok "last-page mark" || bad "last-page mark missing"
 
 # 4b. the clock-layer numbers reproduce
@@ -86,7 +87,7 @@ done
 COUT2=$(cd lean && nice -n 20 lake env lean ClockLayers.lean 2>&1)
 [ $? -eq 0 ] && ok "ClockLayers.lean builds" || bad "ClockLayers.lean does not build"
 grep -qE "\bsorry\b|^axiom|native_decide" lean/ClockLayers.lean && bad "sorry/axiom/native_decide in ClockLayers" || ok "ClockLayers: no sorry, no axiom"
-for th in lands_iff layer_dvd_pred layer_wing lift_count any_depth deep_iff_clock mirror_wings; do
+for th in lands_iff layer_dvd_pred layer_wing lift_count any_depth deep_iff_clock mirror_wings clock_next; do
   echo "$COUT2" | grep -q "'ClockLayers.$th' depends on axioms: \[propext, Classical.choice, Quot.sound\]" && ok "axioms clean: $th" || bad "axioms not clean: $th"
   grep -q "$(echo $th | sed 's/_/\\\\_/g')" "$TEX" && ok "paper names $th" || bad "paper does not name $th"
 done

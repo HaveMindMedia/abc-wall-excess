@@ -1,0 +1,8 @@
+'ClockLayers.lands_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClockLayers.layer_dvd_pred' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClockLayers.layer_wing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClockLayers.lift_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClockLayers.any_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClockLayers.deep_iff_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClockLayers.mirror_wings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClockLayers.clock_next' depends on axioms: [propext, Classical.choice, Quot.sound]

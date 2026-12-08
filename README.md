@@ -4,6 +4,27 @@ Jason W. Ray, writing as Turaq Rayn-McLean · ORCID [0009-0000-7694-8373](https:
 
 Published by HAVE MIND MEDIA LLC. All rights reserved. See [LICENSE](LICENSE).
 
+## A note to the reader
+
+This work is written in the author's own number system, and we say so up front so no reader is caught out. The system reads every whole number from the walls of 6: each number the blocks 2 and 3 leave open sits on one of two wings, and whether a prime block closes it is read from its wall index alone. The theorems use that reading, so the work keeps the system's words. The table below sets each term beside its usual name as a bridge; every statement can be checked from either side, and every number reproduces from the scripts and Lean files here. Checks and questions are welcome.
+
+| In this work | What it means | Usual name |
+|---|---|---|
+| seat | a whole number | integer |
+| wings 6k+1, 6k-1 | the two lanes the blocks 2 and 3 leave open | residues +1, -1 mod 6 |
+| block | a prime | prime |
+| r closes n | n is a whole number of copies of r | r divides n |
+| wall radical R(n) | the distinct closing blocks, each once | rad(n) |
+| wall excess X(n) | n / R(n), what blocks lay more than once | n / rad(n) |
+| wall sum | a + b = c, no block closing two seats | coprime triple |
+| heavy sum | c > R(abc) | abc hit |
+| height | log c / log R(abc) | quality |
+| digit clock of 1/N | the length of the repeating digits | order of r mod N |
+| layer d | blocks first landing on r^d - 1 | primitive divisors of Phi_d(r) |
+| depth 2 or more | a block closing its first landing twice | Wieferich condition |
+| root seat | the seat over x that lands on itself | Teichmuller representative |
+| mirror F_Q(n) = n/(Q - n) | pairs n with Q - n | (no usual counterpart) |
+
 ## The system
 
 **Seats and wings.** Every integer that the blocks 2 and 3 do not close is a seat on one of two wings: n = 6k+1 or n = 6k-1.
@@ -45,7 +66,7 @@ Family 1 + (r^m - 1) = r^m. Clock layer d of base r: the blocks whose first land
 - Wall position: every odd layer-d block is p = dj + 1, one seat past a wall of d; when 3 | d it sits on the 6k+1 wing, otherwise both wings occur (base 2, layer 29: 233 and 1103 on 6k-1, 2089 on 6k+1).
 - The walls do not fix the depth: for every odd block p, every d >= 2 dividing p - 1 and every depth v, some base r < p^v puts p in layer d closing r^d - 1 at least v times.
 - The family through its layers: finitely many m above every height 1 + e exactly when W(m) < r^(em) for all large m, for every e > 0.
-- **Digit clocks (v1.2, Lean `deep_iff_clock`):** the digit clock of 1/N in base r is the least t with N closing r^t - 1. A block closes its first landing s times exactly when the clocks of 1/p, ..., 1/p^s all equal its layer d and the clock of 1/p^(s+1) is p d. Base 3: the clocks of 1/11 and 1/121 are both 5, of 1/1331 it is 55.
+- **Digit clocks (v1.2, Lean `deep_iff_clock`; v1.6 `clock_next`):** the digit clock of 1/N in base r is the least t with N closing r^t - 1. A block closes its first landing s times exactly when the clocks of 1/p, ..., 1/p^s all equal its layer d and the clock of 1/p^(s+1) is p d. Base 3: the clocks of 1/11 and 1/121 are both 5, of 1/1331 it is 55.
 - **Depth against size (v1.2):** layer d's first landings multiply to less than 4 r^phi(d), so depth s at block p forces r > (p^s/4)^(1/phi(d)); a base below its block has depth at most phi(d).
 - **Ceiling by depth (v1.2):** height(m) < S(m)/(1 - log(2 C_r m)/(m log r)), S(m) the deepest first landing over layers d | m. A depth cap S in base r gives the family a ceiling S + delta.
 - **The mirror on the wings (v1.2, Lean `mirror_wings`):** on one wing, q closes c - a exactly when it closes k_c - k_a; across the wings (c on 6k+1, a on 6k-1), exactly when it closes 3(k_c - k_a) + 1.
@@ -88,8 +109,8 @@ On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and
 
 ## Layout
 
-- `paper/`: `abc-wall-excess_v1.5_12-08-2026.tex` and `.pdf` (current), v1.0 to v1.4 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
-- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `WallDuals.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`, `axioms_root-seats_v1.4_12-08-2026.txt`, `axioms_wall-duals_v1.5_12-08-2026.txt`
+- `paper/`: `abc-wall-excess_v1.6_12-08-2026.tex` and `.pdf` (current), v1.0 to v1.5 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
+- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `WallDuals.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`, `axioms_root-seats_v1.4_12-08-2026.txt`, `axioms_wall-duals_v1.5_12-08-2026.txt`, `axioms_clock-layers_v1.6_12-08-2026.txt`
 - `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py`, `root_seat_check_v1.3_12-08-2026.py`, `root_seat_zeros_v1.4_12-08-2026.c` and `.py`, `duality_check_v1.5_12-08-2026.py`, `plus_family_v1.5_12-08-2026.py` and their outputs
 - `GATE.sh`, `LICENSE`, `README.md`
 

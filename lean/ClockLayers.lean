@@ -191,6 +191,51 @@ theorem mirror_wings (q : ℕ) (hq : Nat.Coprime q 6) (kc ka f : ℤ) :
     rw [e]
     exact ⟨fun h => hc2.dvd_of_dvd_mul_left h, fun h => dvd_mul_of_dvd_right h 2⟩
 
+/-- **The next clock.** If an odd block `p` closes its first landing `r^d - 1` exactly `s` times,
+the digit clock of `1/p^(s+1)` is `p * d`. -/
+theorem clock_next (r p s : ℕ) [hp : Fact p.Prime] (hodd : Odd p) (hr : 2 ≤ r)
+    (hpr : ¬ p ∣ r) (hexact : padicValNat p (r ^ layer r p - 1) = s) :
+    layer r (p ^ (s + 1)) = p * layer r p := by
+  set d := layer r p with hd
+  have hp2 := hp.out.two_le
+  have hd0 : d ≠ 0 := by
+    intro h0
+    have := layer_dvd_pred r p hpr
+    rw [← hd, h0, zero_dvd_iff] at this
+    omega
+  have hpd0 : p * d ≠ 0 := Nat.mul_ne_zero (by omega) hd0
+  -- p^(s+1) closes r^(p d) - 1
+  have hA : p ^ (s + 1) ∣ r ^ (p * d) - 1 := by
+    have hlift := lift_count r p (p * d) hodd hr hpr (dvd_mul_left d p) hpd0
+    have hne : r ^ (p * d) - 1 ≠ 0 := by
+      have : 1 < r ^ (p * d) := Nat.one_lt_pow hpd0 (by omega)
+      omega
+    have h1 : 1 ≤ padicValNat p (p * d) :=
+      one_le_padicValNat_of_dvd hpd0 (dvd_mul_right p d)
+    rw [padicValNat_dvd_iff_le hne, hlift, ← hd, hexact]
+    omega
+  set L := layer r (p ^ (s + 1)) with hL
+  have hLpd : L ∣ p * d := (lands_iff r (p ^ (s + 1)) _ (by omega)).1 hA
+  have hdL : d ∣ L := by
+    apply (lands_iff r p _ (by omega)).1
+    exact dvd_trans (dvd_pow_self p (by omega)) ((lands_iff r (p ^ (s + 1)) _ (by omega)).2 dvd_rfl)
+  have hLd : L ≠ d := by
+    intro h
+    have h1 : p ^ (s + 1) ∣ r ^ d - 1 := by
+      rw [← h]; exact (lands_iff r (p ^ (s + 1)) _ (by omega)).2 dvd_rfl
+    have hne : r ^ d - 1 ≠ 0 := by
+      have : 1 < r ^ d := Nat.one_lt_pow hd0 (by omega)
+      omega
+    rw [padicValNat_dvd_iff_le hne] at h1
+    omega
+  obtain ⟨j, hj⟩ := hdL
+  have hjp : j ∣ p := by
+    rw [hj, mul_comm p d] at hLpd
+    exact (Nat.mul_dvd_mul_iff_left (Nat.pos_of_ne_zero hd0)).1 hLpd
+  rcases (Nat.dvd_prime hp.out).1 hjp with h | h
+  · exact absurd (by rw [hj, h, mul_one]) hLd
+  · rw [hj, h, mul_comm]
+
 end ClockLayers
 
 #print axioms ClockLayers.lands_iff
@@ -200,3 +245,4 @@ end ClockLayers
 #print axioms ClockLayers.any_depth
 #print axioms ClockLayers.deep_iff_clock
 #print axioms ClockLayers.mirror_wings
+#print axioms ClockLayers.clock_next
