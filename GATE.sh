@@ -3,7 +3,7 @@
 # Nothing is deposited, posted or sent until this exits 0.
 cd "$(dirname "$0")"
 ROOT=$(pwd)
-V=v1.4_12-08-2026
+V=v1.5_12-08-2026
 TEX=paper/abc-wall-excess_$V.tex
 PDF=paper/abc-wall-excess_$V.pdf
 fail=0
@@ -69,7 +69,7 @@ for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_
 done
 
 echo "$LOUT" | grep -q "'AbcWall.mirror_open' depends on axioms: \[propext, Quot.sound\]" && ok "axioms clean: mirror_open" || bad "axioms not clean: mirror_open"
-grep -q "Edition:} v1.4" "$TEX" && ok "edition v1.4 on the rights page" || bad "edition not v1.4"
+grep -q "Edition:} v1.5" "$TEX" && ok "edition v1.5 on the rights page" || bad "edition not v1.5"
 grep -q "al;po)ge" "$TEX" && ok "last-page mark" || bad "last-page mark missing"
 
 # 4b. the clock-layer numbers reproduce
@@ -120,6 +120,21 @@ for v in '$184204$' '$66161$' '$123653$' '$2693$' '$71$'; do
   grep -qF -- "$v" "$TEX" && ok "paper carries $v" || bad "paper missing $v"
 done
 [ "${CLOCK_RERUN:-0}" = 1 ] && { (cd check && nice -n 20 python3 root_seat_zeros_v1.4_12-08-2026.py OUTPUT_root-seat-zeros-c_v1.4_12-08-2026.txt) | diff -q - check/OUTPUT_root-seat-zeros_v1.4_12-08-2026.txt >/dev/null && ok "zeros script rerun = saved output" || bad "zeros script rerun differs"; }
+
+# 4e. WallDuals.lean and the duality counts
+WOUT2=$(cd lean && { cat WallDuals.lean; for th in pair_side mirror_wings_dual root_seat_mirror plus_landing plus_landing_layer; do echo "#print axioms WallDuals.$th"; done; } > /tmp/wd_gate_$$.lean && nice -n 20 lake env lean /tmp/wd_gate_$$.lean 2>&1; rm -f /tmp/wd_gate_$$.lean)
+grep -qE "\bsorry\b|^axiom|native_decide" lean/WallDuals.lean && bad "sorry/axiom/native_decide in WallDuals" || ok "WallDuals: no sorry, no axiom"
+for th in pair_side mirror_wings_dual root_seat_mirror plus_landing plus_landing_layer; do
+  echo "$WOUT2" | grep -qE "'WallDuals.$th' depends on axioms: \[propext, (Classical.choice, )?Quot.sound\]" && ok "axioms clean: $th" || bad "axioms not clean: $th"
+  grep -q "$(echo $th | sed 's/_/\\\\_/g')" "$TEX" && ok "paper names $th" || bad "paper does not name $th"
+done
+DU=$(cat check/OUTPUT_duality_v1.5_12-08-2026.txt check/OUTPUT_plus-family_v1.5_12-08-2026.txt)
+for v in "wing seats on 6k+1 376, on 6k-1 174" "'a': [172, 58], 'b': [98, 60], 'c': [106, 56]" "{'a': 88, 'b': 157, 'c': 143, 'none': 31}" "X(a)X(b) >= R(c) in 419 of 419; X(c) > X(a)X(b) in 106" "plus family landing: 48126 cases, failures 0" "mirror root seats: 3102 cases, failures 0" "R(abc) = 5559060566555526, heavy False" "base 2, m<=60: minus family heavy 13, top (1.137076, 18); plus family heavy 14, top (1.317571, 9)" "base 3, m<=60: minus family heavy 37, top (1.323545, 10); plus family heavy 4, top (1.071547, 21)" "base 7, m<=60: minus family heavy 34, top (1.455673, 4); plus family heavy 4, top (1.069996, 10)" "base 10, m<=60: minus family heavy 9, top (1.050342, 9); plus family heavy 4, top (1.003777, 11)" "base 5, m<=60: minus family heavy 21, top (1.099707, 6); plus family heavy 5, top (1.044343, 21)"; do
+  echo "$DU" | grep -qF -- "$v" && ok "duality output: $v" || bad "duality output missing: $v"
+done
+for v in '$376$' '$174$' '$313$' '$106$' '$88$' '$157$' '$143$' '$31$' 1.317571 1.071547 1.044343 1.069996 1.003777 1.099707 1.050342; do
+  grep -qF -- "$v" "$TEX" && ok "paper carries $v" || bad "paper missing $v"
+done
 
 # 5. the paper builds clean
 B=$(cd paper && nice -n 20 tectonic "$(basename "$TEX")" 2>&1)

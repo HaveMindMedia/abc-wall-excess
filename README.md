@@ -20,7 +20,7 @@ Published by HAVE MIND MEDIA LLC. All rights reserved. See [LICENSE](LICENSE).
 
 ## Theorems (Lean 4)
 
-File: `lean/AbcWall.lean`. No `sorry`, no new axiom, no `native_decide`. Every declaration prints only `[propext, Classical.choice, Quot.sound]` (`mirror_open` uses fewer: `[propext, Quot.sound]`).
+File: `lean/AbcWall.lean` (with `ClockLayers.lean`, `RootSeats.lean` and `WallDuals.lean` below). No `sorry`, no new axiom, no `native_decide`. Every declaration prints only `[propext, Classical.choice, Quot.sound]` (`mirror_open` uses fewer: `[propext, Quot.sound]`).
 
 | Theorem | Statement |
 |---|---|
@@ -51,6 +51,7 @@ Family 1 + (r^m - 1) = r^m. Clock layer d of base r: the blocks whose first land
 - **The mirror on the wings (v1.2, Lean `mirror_wings`):** on one wing, q closes c - a exactly when it closes k_c - k_a; across the wings (c on 6k+1, a on 6k-1), exactly when it closes 3(k_c - k_a) + 1.
 - **Root seats (v1.3, Lean `self_land_iff`, `deep_count`, `root_seat_bijective` in `lean/RootSeats.lean`):** for an odd block p, a seat x mod p^s is a root seat when p^s closes x^(p-1) - 1. A seat is a root seat exactly when it lands on itself, x^(p^(s-1)) = x mod p^s. There are exactly p - 1 root seats at every scale, one over each open seat mod p, and root seats multiply. A block closes its first landing in base r at least s times exactly when r and the root seat over r share their last s base-p digits. So for a base below its block, depth s means the root seat over r opens with r and then s - 1 zeros. Base 3, block 11: root seat digits 3, 0, 1, 2, 3, 6 (depth 2). Script check: 4510 cases, 0 failures.
 - **Product law and the zero search (v1.4, Lean `root_seats_mul`, `deep_iff_root`, `depth_first_landing`, `depth_mul_ge`, `depth_mul_eq`):** the depth of a block in base r1 r2 is at least the smaller of its depths in r1 and r2, and equals the smaller when they differ; a product base gains a zero only where its factors tie (base 6: 66161, 534851, 3152573 each have depth 1 in bases 2 and 3, and depth 2 in base 6). Every block below 10^9 in bases 2 to 12 whose root seat opens with a zero has depth exactly 2: none opens with two zeros. Product law: 184204 cases, 0 failures.
+- **Duality and balance (v1.5, Lean `lean/WallDuals.lean`: `pair_side`, `mirror_wings_dual`, `root_seat_mirror`, `plus_landing`, `plus_landing_layer`):** the pair side of a heavy sum, X(a)X(b) >= R(c), mirrors Theorem B; the second cross-wing mirror (c on 6k-1, a on 6k+1: q closes c - a exactly when it closes 3(k_c - k_a) - 1); x, -x and x^-1 are root seats together; an odd block of layer d closes r^m + 1 exactly when d divides 2m and not m, so the plus family is the other half of the clock 2m. Measured balance: heavy sums put 376 wing seats on 6k+1 and 174 on 6k-1 (every block square sits on 6k+1); in base 2 the plus family is heavier (1 + 2^9, height 1.317571), in bases 3, 5, 7, 10 the minus family is.
 - Blocks closing their own first landing twice, below 2 x 10^6 (exhaustive): base 2: 1093, 3511; base 3: 11, 1006003; base 5: 2, 20771, 40487; base 6: 66161, 534851; base 7: 5, 491531; base 10: 3, 487.
 
 ## Data
@@ -87,9 +88,9 @@ On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and
 
 ## Layout
 
-- `paper/`: `abc-wall-excess_v1.4_12-08-2026.tex` and `.pdf` (current), v1.0 to v1.3 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
-- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`, `axioms_root-seats_v1.4_12-08-2026.txt`
-- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py`, `root_seat_check_v1.3_12-08-2026.py`, `root_seat_zeros_v1.4_12-08-2026.c` and `.py` and their outputs
+- `paper/`: `abc-wall-excess_v1.5_12-08-2026.tex` and `.pdf` (current), v1.0 to v1.4 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
+- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `WallDuals.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`, `axioms_root-seats_v1.4_12-08-2026.txt`, `axioms_wall-duals_v1.5_12-08-2026.txt`
+- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py`, `root_seat_check_v1.3_12-08-2026.py`, `root_seat_zeros_v1.4_12-08-2026.c` and `.py`, `duality_check_v1.5_12-08-2026.py`, `plus_family_v1.5_12-08-2026.py` and their outputs
 - `GATE.sh`, `LICENSE`, `README.md`
 
 ## Rights

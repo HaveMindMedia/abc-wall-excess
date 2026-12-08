@@ -1,0 +1,10 @@
+heavy 419; wing seats on 6k+1 376, on 6k-1 174; by seat {'a': [172, 58], 'b': [98, 60], 'c': [106, 56]}
+block 3 closes {'a': 88, 'b': 157, 'c': 143, 'none': 31}
+X(a)X(b) >= R(c) in 419 of 419; X(c) > X(a)X(b) in 106
+plus family landing: 48126 cases, failures 0
+mirror root seats: 3102 cases, failures 0
+1 + 3^2 = 10: R(abc) = 30, heavy False
+1 + 3^4 = 82: R(abc) = 246, heavy False
+1 + 3^8 = 6562: R(abc) = 19686, heavy False
+1 + 3^16 = 43046722: R(abc) = 129140166, heavy False
+1 + 3^32 = 1853020188851842: R(abc) = 5559060566555526, heavy False

@@ -1,0 +1,5 @@
+base 2, m<=60: minus family heavy 13, top (1.137076, 18); plus family heavy 14, top (1.317571, 9)
+base 3, m<=60: minus family heavy 37, top (1.323545, 10); plus family heavy 4, top (1.071547, 21)
+base 5, m<=60: minus family heavy 21, top (1.099707, 6); plus family heavy 5, top (1.044343, 21)
+base 7, m<=60: minus family heavy 34, top (1.455673, 4); plus family heavy 4, top (1.069996, 10)
+base 10, m<=60: minus family heavy 9, top (1.050342, 9); plus family heavy 4, top (1.003777, 11)

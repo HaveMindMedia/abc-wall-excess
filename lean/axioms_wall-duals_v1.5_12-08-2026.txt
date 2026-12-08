@@ -1,0 +1,5 @@
+'WallDuals.pair_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WallDuals.mirror_wings_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WallDuals.root_seat_mirror' depends on axioms: [propext, Quot.sound]
+'WallDuals.plus_landing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WallDuals.plus_landing_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
