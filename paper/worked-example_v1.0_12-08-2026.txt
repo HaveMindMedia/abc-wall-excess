@@ -1,0 +1,25 @@
+1 + 8 = 9
+  a=1 blocks={} R=1 X=1 wing=yes
+  b=8 blocks={2: 3} R=2 X=4 wing=no
+  c=9 blocks={3: 2} R=3 X=3 wing=no
+  R(abc)=6 c>R True  X(abc)=12 ab=8  X(c)=3 R(a)R(b)=2
+  pair excess ab=4 ac=3 bc=12
+1 + 4374 = 4375
+  a=1 blocks={} R=1 X=1 wing=yes
+  b=4374 blocks={2: 1, 3: 7} R=6 X=729 wing=no
+  c=4375 blocks={5: 4, 7: 1} R=35 X=125 wing=yes
+  R(abc)=210 c>R True  X(abc)=91125 ab=4374  X(c)=125 R(a)R(b)=6
+  pair excess ab=729 ac=125 bc=91125
+2 + 6436341 = 6436343
+  a=2 blocks={2: 1} R=2 X=1 wing=no
+  b=6436341 blocks={3: 10, 109: 1} R=327 X=19683 wing=no
+  c=6436343 blocks={23: 5} R=23 X=279841 wing=yes
+  R(abc)=15042 c>R True  X(abc)=5508110403 ab=12872682  X(c)=279841 R(a)R(b)=654
+  pair excess ab=19683 ac=279841 bc=5508110403
+family 1 + (3^(2^k) - 1) = 3^(2^k):
+  k=1 2^(k+2) closes b: yes  R(abc)=6  c>R True  c//R=1  bound 2^(k+1)/3 <= c/R: True
+  k=2 2^(k+2) closes b: yes  R(abc)=30  c>R True  c//R=2  bound 2^(k+1)/3 <= c/R: True
+  k=3 2^(k+2) closes b: yes  R(abc)=1230  c>R True  c//R=5  bound 2^(k+1)/3 <= c/R: True
+  k=4 2^(k+2) closes b: yes  R(abc)=4035630  c>R True  c//R=10  bound 2^(k+1)/3 <= c/R: True
+  k=5 2^(k+2) closes b: yes  R(abc)=86860321352430  c>R True  c//R=21  bound 2^(k+1)/3 <= c/R: True
+  k=6 2^(k+2) closes b: yes  R(abc)=80476964538105761359168338030  c>R True  c//R=42  bound 2^(k+1)/3 <= c/R: True
