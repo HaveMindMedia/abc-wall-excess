@@ -37,7 +37,7 @@ Lean names (17 declarations): `wall_law`, `wall_law_scale`, `block_wing`, `secon
 
 **Pair-excess law** (proven by argument in the paper, not yet in Lean): if c > R(abc)^(1+e), each pair excess exceeds c^(e/(1+e)), so for e > 0, c < m^(1+1/e) with m the smallest pair excess. At e = 0 there are infinitely many heavy sums: 1 + (3^(2^k) - 1) = 3^(2^k).
 
-## The clock layers of a power (v1.1, v1.2; landing, lift, wall position, any depth and digit clocks machine-checked in `lean/ClockLayers.lean`)
+## The clock layers of a power (v1.1 to v1.3; landing, lift, wall position, any depth and digit clocks machine-checked in `lean/ClockLayers.lean`, root seats in `lean/RootSeats.lean`)
 
 Family 1 + (r^m - 1) = r^m. Clock layer d of base r: the blocks whose first landing on r^n - 1 is at n = d (layer 1 = blocks of r - 1, layer 2 = new blocks of r + 1, layer 4 = those of r^2 + 1, ...).
 
@@ -49,6 +49,7 @@ Family 1 + (r^m - 1) = r^m. Clock layer d of base r: the blocks whose first land
 - **Depth against size (v1.2):** layer d's first landings multiply to less than 4 r^phi(d), so depth s at block p forces r > (p^s/4)^(1/phi(d)); a base below its block has depth at most phi(d).
 - **Ceiling by depth (v1.2):** height(m) < S(m)/(1 - log(2 C_r m)/(m log r)), S(m) the deepest first landing over layers d | m. A depth cap S in base r gives the family a ceiling S + delta.
 - **The mirror on the wings (v1.2, Lean `mirror_wings`):** on one wing, q closes c - a exactly when it closes k_c - k_a; across the wings (c on 6k+1, a on 6k-1), exactly when it closes 3(k_c - k_a) + 1.
+- **Root seats (v1.3, Lean `self_land_iff`, `deep_count`, `root_seat_bijective` in `lean/RootSeats.lean`):** for an odd block p, a seat x mod p^s is a root seat when p^s closes x^(p-1) - 1. A seat is a root seat exactly when it lands on itself, x^(p^(s-1)) = x mod p^s. There are exactly p - 1 root seats at every scale, one over each open seat mod p, and root seats multiply. A block closes its first landing in base r at least s times exactly when r and the root seat over r share their last s base-p digits. So for a base below its block, depth s means the root seat over r opens with r and then s - 1 zeros. Base 3, block 11: root seat digits 3, 0, 1, 2, 3, 6 (depth 2). Script check: 4510 cases, 0 failures.
 - Blocks closing their own first landing twice, below 2 x 10^6 (exhaustive): base 2: 1093, 3511; base 3: 11, 1006003; base 5: 2, 20771, 40487; base 6: 66161, 534851; base 7: 5, 491531; base 10: 3, 487.
 
 ## Data
@@ -69,7 +70,7 @@ Worked: 2 + 3^10 * 109 = 23^5, R(abc) = 15042, X(c) = 279841 > R(a)R(b) = 654.
 
 On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and a heavy sum is an abc hit. The abc statement (Masser and Oesterle, 1985): for every e > 0 only finitely many coprime triples have c > rad(abc)^(1+e). By Theorem A it holds exactly when, for every e > 0, only finitely many wall sums have X(abc) > ab c^(e/(1+e)).
 
-**The open step, in the author's terms:** a bound X(a)X(b)X(c) <= K(e) ab c^(e/(1+e)) for every wall sum, equivalently a lower bound on the wall radical of the mirror seat c - a when a and c carry large excess. This repository does not prove it; it is equivalent to the abc statement itself. On the family 1 + (r^m - 1) = r^m, the twice-closing blocks are what the standard line calls base-r Wieferich primes, and the open step is the growth of W(m). For a height ceiling on the family it is enough to cap how many digit clocks 1/p, 1/p^2, ... a block can share in base r. The attack continues; later editions will be added here.
+**The open step, in the author's terms:** a bound X(a)X(b)X(c) <= K(e) ab c^(e/(1+e)) for every wall sum, equivalently a lower bound on the wall radical of the mirror seat c - a when a and c carry large excess. This repository does not prove it; it is equivalent to the abc statement itself. On the family 1 + (r^m - 1) = r^m, the twice-closing blocks are what the standard line calls base-r Wieferich primes, and the open step is the growth of W(m). For a height ceiling on the family it is enough to cap how many digit clocks 1/p, 1/p^2, ... a block can share in base r; by the root seats this is a cap on the zero runs that open the root seat over r in base p (on the standard line, the Teichmuller representative of r). The attack continues; later editions will be added here.
 
 ## How to reproduce
 
@@ -77,14 +78,15 @@ On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and
     python3 paper/worked-example_v1.0_12-08-2026.py        # needs sympy
     python3 check/clock_layers_check_v1.1_12-08-2026.py     # needs sympy
     python3 check/clock_depth_check_v1.2_12-08-2026.py      # needs sympy
+    python3 check/root_seat_check_v1.3_12-08-2026.py        # needs sympy
     cd lean && lake exe cache get && lake build
     ./GATE.sh                                               # from the repository root
 
 ## Layout
 
-- `paper/`: `abc-wall-excess_v1.2_12-08-2026.tex` and `.pdf` (current), v1.0 and v1.1 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
-- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`
-- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py` and their outputs
+- `paper/`: `abc-wall-excess_v1.3_12-08-2026.tex` and `.pdf` (current), v1.0, v1.1 and v1.2 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
+- `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`
+- `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py`, `root_seat_check_v1.3_12-08-2026.py` and their outputs
 - `GATE.sh`, `LICENSE`, `README.md`
 
 ## Rights

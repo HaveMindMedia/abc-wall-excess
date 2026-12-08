@@ -1,0 +1,5 @@
+cases 4510, failures 0
+base 3 block 11: depth 2; base-11 digits of r [3, 0, 0, 0, 0, 0] root seat [3, 0, 1, 2, 3, 6]
+base 2 block 1093: depth 2; base-1093 digits of r [2, 0, 0, 0, 0, 0] root seat [2, 0, 974, 227, 564, 478]
+base 10 block 487: depth 2; base-487 digits of r [10, 0, 0, 0, 0, 0] root seat [10, 0, 329, 462, 103, 341]
+base 7 block 5: depth 2; base-5 digits of r [2, 1, 0, 0, 0, 0] root seat [2, 1, 2, 1, 3, 4]

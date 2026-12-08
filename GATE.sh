@@ -3,7 +3,7 @@
 # Nothing is deposited, posted or sent until this exits 0.
 cd "$(dirname "$0")"
 ROOT=$(pwd)
-V=v1.2_12-08-2026
+V=v1.3_12-08-2026
 TEX=paper/abc-wall-excess_$V.tex
 PDF=paper/abc-wall-excess_$V.pdf
 fail=0
@@ -69,7 +69,7 @@ for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_
 done
 
 echo "$LOUT" | grep -q "'AbcWall.mirror_open' depends on axioms: \[propext, Quot.sound\]" && ok "axioms clean: mirror_open" || bad "axioms not clean: mirror_open"
-grep -q "Edition:} v1.2" "$TEX" && ok "edition v1.2 on the rights page" || bad "edition not v1.2"
+grep -q "Edition:} v1.3" "$TEX" && ok "edition v1.3 on the rights page" || bad "edition not v1.3"
 grep -q "al;po)ge" "$TEX" && ok "last-page mark" || bad "last-page mark missing"
 
 # 4b. the clock-layer numbers reproduce
@@ -95,6 +95,22 @@ for v in "T1 bad 0" "T2a bound fails 0 max ratio 2.0" "T2a/b bad 0" "True 4 True
   echo "$DOUT" | grep -qF -- "$v" && ok "depth output: $v" || bad "depth output missing: $v"
 done
 [ "${CLOCK_RERUN:-0}" = 1 ] && { (cd check && nice -n 20 python3 clock_depth_check_v1.2_12-08-2026.py) | diff -q - check/OUTPUT_clock-depth_v1.2_12-08-2026.txt >/dev/null && ok "depth script rerun = saved output" || bad "depth script rerun differs"; }
+
+# 4d. RootSeats.lean and the root-seat numbers
+ROUT=$(cd lean && { cat RootSeats.lean; printf '\n#print axioms RootSeats.self_land_iff\n#print axioms RootSeats.deep_count\n#print axioms RootSeats.root_seat_bijective\n'; } > /tmp/rs_gate_$$.lean && nice -n 20 lake env lean /tmp/rs_gate_$$.lean 2>&1; rm -f /tmp/rs_gate_$$.lean)
+grep -qE "\bsorry\b|^axiom|native_decide" lean/RootSeats.lean && bad "sorry/axiom/native_decide in RootSeats" || ok "RootSeats: no sorry, no axiom"
+for th in self_land_iff deep_count root_seat_bijective; do
+  echo "$ROUT" | grep -q "'RootSeats.$th' depends on axioms: \[propext, Classical.choice, Quot.sound\]" && ok "axioms clean: $th" || bad "axioms not clean: $th"
+  grep -q "$(echo $th | sed 's/_/\\\\_/g')" "$TEX" && ok "paper names $th" || bad "paper does not name $th"
+done
+SOUT=$(cat check/OUTPUT_root-seat_v1.3_12-08-2026.txt)
+for v in "cases 4510, failures 0" "root seat [3, 0, 1, 2, 3, 6]" "root seat [2, 0, 974, 227, 564, 478]" "root seat [10, 0, 329, 462, 103, 341]"; do
+  echo "$SOUT" | grep -qF -- "$v" && ok "root-seat output: $v" || bad "root-seat output missing: $v"
+done
+for v in '$4510$' '3,0,1,2,3,6' '2,0,974,227,564,478' '10,0,329,462,103,341'; do
+  grep -qF -- "$v" "$TEX" && ok "paper carries $v" || bad "paper missing $v"
+done
+(cd check && nice -n 20 python3 root_seat_check_v1.3_12-08-2026.py) | diff -q - check/OUTPUT_root-seat_v1.3_12-08-2026.txt >/dev/null && ok "root-seat script rerun = saved output" || bad "root-seat script rerun differs"
 
 # 5. the paper builds clean
 B=$(cd paper && nice -n 20 tectonic "$(basename "$TEX")" 2>&1)

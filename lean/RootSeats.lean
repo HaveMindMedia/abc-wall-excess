@@ -1,0 +1,98 @@
+/-
+  Root seats. Copyright (c) 2026 Jason W. Ray, writing as Turaq Rayn-McLean.
+  ORCID 0009-0000-7694-8373. HAVE MIND MEDIA LLC. All rights reserved.
+  Block p (odd), scale p^s. A base seat x mod p^s is DEEP when x^(p-1) = 1:
+  then p closes r^(p-1) - 1 at least s times (depth >= s).
+-/
+import Mathlib
+
+open Function
+
+namespace RootSeats
+
+variable {p s : ℕ}
+
+/-- self-landing: x is deep at scale p^s exactly when x^(p^(s-1)) = x. -/
+theorem self_land_iff (hp : p.Prime) (hs : 1 ≤ s) [NeZero (p ^ s)] (x : (ZMod (p ^ s))ˣ) :
+    x ^ (p - 1) = 1 ↔ x ^ (p ^ (s - 1)) = x := by
+  have hp1 : 1 ≤ p := hp.one_lt.le
+  have hpow : 1 ≤ p ^ (s - 1) := Nat.one_le_pow _ _ hp.pos
+  have hdvd : p - 1 ∣ p ^ (s - 1) - 1 := by
+    exact Nat.sub_one_dvd_pow_sub_one p (s - 1)
+  constructor
+  · intro h
+    obtain ⟨k, hk⟩ := hdvd
+    calc x ^ (p ^ (s - 1)) = x ^ (p ^ (s - 1) - 1) * x := by
+          rw [← pow_succ, Nat.sub_add_cancel hpow]
+      _ = x := by rw [hk, pow_mul, h, one_pow, one_mul]
+  · intro h
+    have h1 : x ^ (p ^ (s - 1) - 1) = 1 := by
+      have : x ^ (p ^ (s - 1) - 1) * x = 1 * x := by
+        rw [← pow_succ, Nat.sub_add_cancel hpow, h, one_mul]
+      exact mul_right_cancel this
+    have hcard : Fintype.card (ZMod (p ^ s))ˣ = p ^ (s - 1) * (p - 1) := by
+      rw [ZMod.card_units_eq_totient, Nat.totient_prime_pow hp (by omega)]
+    have ho1 : orderOf x ∣ p ^ (s - 1) - 1 := orderOf_dvd_of_pow_eq_one h1
+    have ho2 : orderOf x ∣ p ^ (s - 1) * (p - 1) := hcard ▸ orderOf_dvd_card
+    have hcop : Nat.Coprime (orderOf x) (p ^ (s - 1)) := by
+      apply Nat.Coprime.coprime_dvd_left ho1
+      have : Nat.Coprime (p ^ (s - 1) - 1) (p ^ (s - 1) - 1 + 1) := by
+        simp
+      rwa [Nat.sub_add_cancel hpow] at this
+    exact orderOf_dvd_iff_pow_eq_one.mp (hcop.dvd_of_dvd_mul_left ho2)
+
+/-- exactly p - 1 deep seats at every scale p^s (p odd). -/
+theorem deep_count (hp : p.Prime) (hp2 : p ≠ 2) (hs : 1 ≤ s) :
+    Nat.card (powMonoidHom (p - 1) : (ZMod (p ^ s))ˣ →* (ZMod (p ^ s))ˣ).ker = p - 1 := by
+  have := ZMod.isCyclic_units_of_prime_pow p hp hp2 s
+  have : NeZero (p ^ s) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  rw [IsCyclic.card_powMonoidHom_ker, Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+    Nat.totient_prime_pow hp (by omega)]
+  exact Nat.gcd_eq_right (dvd_mul_left _ _)
+
+/-- one root seat over each seat: reduction mod p is a bijection from the deep seats
+    at scale p^s onto the open seats mod p. -/
+theorem root_seat_bijective (hp : p.Prime) (hp2 : p ≠ 2) (hs : 1 ≤ s) :
+    Bijective (fun x : (powMonoidHom (p - 1) : (ZMod (p ^ s))ˣ →* (ZMod (p ^ s))ˣ).ker =>
+      ZMod.unitsMap (dvd_pow_self p (by omega : s ≠ 0)) (x : (ZMod (p ^ s))ˣ)) := by
+  have : NeZero (p ^ s) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have hd : p ∣ p ^ s := dvd_pow_self p (by omega)
+  set f := ZMod.unitsMap (n := p) hd
+  have hsurj : Surjective f := ZMod.unitsMap_surjective hd
+  -- the seats over 1 mod p number p^(s-1)
+  have hker : Nat.card f.ker = p ^ (s - 1) := by
+    have h := Subgroup.card_mul_index f.ker
+    have hA : Nat.card (ZMod p)ˣ = p - 1 := by
+      rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient, Nat.totient_prime hp]
+    have hB : Nat.card (ZMod (p ^ s))ˣ = p ^ (s - 1) * (p - 1) := by
+      rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient, Nat.totient_prime_pow hp (by omega)]
+    rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, hA, hB] at h
+    exact Nat.eq_of_mul_eq_mul_right (by have := hp.two_le; omega) h
+  have hinj : Injective (fun x : (powMonoidHom (p - 1) : (ZMod (p ^ s))ˣ →* (ZMod (p ^ s))ˣ).ker =>
+      f (x : (ZMod (p ^ s))ˣ)) := by
+    intro x y hxy
+    simp only at hxy
+    set z : (ZMod (p ^ s))ˣ := (x : (ZMod (p ^ s))ˣ) * (y : (ZMod (p ^ s))ˣ)⁻¹
+    have hz1 : z ^ (p - 1) = 1 := by
+      have hx := x.2; have hy := y.2
+      simp only [MonoidHom.mem_ker, powMonoidHom_apply] at hx hy
+      simp [z, mul_pow, hx, hy]
+    have hz2 : z ∈ f.ker := by simp [z, MonoidHom.mem_ker, map_mul, hxy]
+    have ho1 : orderOf z ∣ p - 1 := orderOf_dvd_of_pow_eq_one hz1
+    have ho2 : orderOf z ∣ p ^ (s - 1) := by
+      have := Subgroup.orderOf_dvd_natCard f.ker hz2
+      rwa [hker] at this
+    have hcop : Nat.Coprime (p - 1) (p ^ (s - 1)) := by
+      apply Nat.Coprime.pow_right
+      have : Nat.Coprime (p - 1) (p - 1 + 1) := by simp
+      rwa [Nat.sub_add_cancel hp.one_lt.le] at this
+    have : orderOf z = 1 := Nat.eq_one_of_dvd_coprimes hcop ho1 ho2
+    have hz : z = 1 := orderOf_eq_one_iff.mp this
+    apply Subtype.ext
+    simpa [z, mul_inv_eq_one] using hz
+  refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨hinj, ?_⟩
+  rw [← Nat.card_eq_fintype_card, deep_count hp hp2 hs, ZMod.card_units_eq_totient,
+    Nat.totient_prime hp]
+
+end RootSeats

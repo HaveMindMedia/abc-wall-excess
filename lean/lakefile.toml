@@ -1,6 +1,6 @@
 name = "abc_wall"
 version = "1.0.0"
-defaultTargets = ["AbcWall", "ClockLayers"]
+defaultTargets = ["AbcWall", "ClockLayers", "RootSeats"]
 
 [leanOptions]
 relaxedAutoImplicit = false
@@ -15,3 +15,6 @@ name = "AbcWall"
 
 [[lean_lib]]
 name = "ClockLayers"
+
+[[lean_lib]]
+name = "RootSeats"
