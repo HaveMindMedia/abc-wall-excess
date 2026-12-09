@@ -3,7 +3,7 @@
 # Nothing is deposited, posted or sent until this exits 0.
 cd "$(dirname "$0")"
 ROOT=$(pwd)
-V=v1.6_12-08-2026
+V=v1.7_12-08-2026
 TEX=paper/abc-wall-excess_$V.tex
 PDF=paper/abc-wall-excess_$V.pdf
 fail=0
@@ -39,9 +39,10 @@ grep -qiE "probab|likely|chance|random|heuristic" "$TEX" && bad "probability lan
 bridge=$(grep -n "section{Reading on the standard line}" "$TEX" | cut -d: -f1)
 abs_end=$(grep -n "end{abstract}" "$TEX" | cut -d: -f1)
 STD='Masser|Oesterl|operatorname\{rad\}|abc statement|abc hit|coprime triple|Alp\\"oge|Mochizuki|Wieferich|cyclotomic|Fermat'
-n=$(awk -v a="$abs_end" -v b="$bridge" 'NR>a && NR<b' "$TEX" | sed '/% GUIDE-START/,/% GUIDE-END/d' | grep -ciE "$STD")
+n=$(awk -v a="$abs_end" -v b="$bridge" 'NR>a && NR<b' "$TEX" | sed -e '/% GUIDE-START/,/% GUIDE-END/d' -e '/% USUAL-FIRST-START/,/% USUAL-FIRST-END/d' | grep -ciE "$STD")
 [ "$n" -eq 0 ] && ok "his theorems use no standard-line input (guide table is the bridge)" || bad "standard-line words before the bridge: $n"
 grep -q "own number system" "$TEX" && ok "the reader is told: own number system" || bad "no note to the reader"
+grep -q "section{The paper at a glance, on the usual line}" "$TEX" && ok "the usual-line reading comes first" || bad "no at-a-glance section"
 
 # 3. every number reproduces from the scripts
 OUT=$(cd check && nice -n 20 python3 abc_wall_check_v1.0_12-08-2026.py)
@@ -70,7 +71,7 @@ for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_
 done
 
 echo "$LOUT" | grep -q "'AbcWall.mirror_open' depends on axioms: \[propext, Quot.sound\]" && ok "axioms clean: mirror_open" || bad "axioms not clean: mirror_open"
-grep -q "Edition:} v1.6" "$TEX" && ok "edition v1.6 on the rights page" || bad "edition not v1.6"
+grep -q "Edition:} v1.7" "$TEX" && ok "edition v1.7 on the rights page" || bad "edition not v1.7"
 grep -q "al;po)ge" "$TEX" && ok "last-page mark" || bad "last-page mark missing"
 
 # 4b. the clock-layer numbers reproduce

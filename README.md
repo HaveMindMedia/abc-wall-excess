@@ -4,6 +4,28 @@ Jason W. Ray, writing as Turaq Rayn-McLean · ORCID [0009-0000-7694-8373](https:
 
 Published by HAVE MIND MEDIA LLC. All rights reserved. See [LICENSE](LICENSE).
 
+## At a glance, on the usual line
+
+Read first, in the usual names; the full paper is `paper/abc-wall-excess_v1.7_12-08-2026.pdf`.
+
+**The question.** The abc statement (Masser and Oesterlé, 1985): for every e > 0, only finitely many coprime triples a + b = c have c > rad(abc)^(1+e).
+
+**What the paper proves.** Write X(n) = n / rad(n).
+
+1. **An exact test by the repeated part.** For every e >= 0: c > rad(abc)^(1+e) exactly when X(abc) > ab·c^(e/(1+e)). A triple is a hit exactly when X(c) > rad(a)·rad(b); every hit has at least two non-squarefree terms, and X(a)·X(b) >= rad(c).
+2. **Divisibility read from an index.** A prime p = 6k_p + f_p >= 5 divides 6k + f exactly when k ≡ f·f_p·k_p (mod p), for every modulus prime to 6 as well. The divisors of c - a prime to 6 are the divisors of k_c - k_a or of 3(k_c - k_a) ± 1, in all four sign pairings: the radical of the third term is located by the indices of a and c alone.
+3. **The family 1 + (r^m - 1) = r^m.** abc on this family holds exactly when the base-r Wieferich part of r^m - 1 grows slower than every power of r^m. Wieferich depth is read from multiplicative orders (machine-checked) and equals the number of base-p digits r shares with its Teichmüller representative; any cap on depth gives an explicit height ceiling.
+4. **Duality.** Every statement is paired with its partner and the balance is measured.
+
+**What is new, and why it matters.**
+
+- Every theorem marked so is proved in Lean 4 against Mathlib on the three standard axioms only. The reduction from abc to the one open inequality needs no trust in a page of argument.
+- The open step is one inequality: a constant K(e) with X(a)X(b)X(c) <= K(e)·ab·c^(e/(1+e)). On the family it is one digit condition: a cap on Wieferich depth.
+- The radical of c - a has an address in the indices k_c - k_a and 3(k_c - k_a) ± 1.
+- The record is complete: every hit with c <= 10^5, and every odd base-r Wieferich prime below 10^9 for r = 2..12 (none of depth 3).
+
+**What it does not claim.** It does not prove abc; the open step is equivalent to it and is named as open.
+
 ## A note to the reader
 
 This work is written in the author's own number system, and we say so up front so no reader is caught out. The system reads every whole number from the walls of 6: each number the blocks 2 and 3 leave open sits on one of two wings, and whether a prime block closes it is read from its wall index alone. The theorems use that reading, so the work keeps the system's words. The table below sets each term beside its usual name as a bridge; every statement can be checked from either side, and every number reproduces from the scripts and Lean files here. Checks and questions are welcome.
@@ -109,7 +131,7 @@ On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and
 
 ## Layout
 
-- `paper/`: `abc-wall-excess_v1.6_12-08-2026.tex` and `.pdf` (current), v1.0 to v1.5 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
+- `paper/`: `abc-wall-excess_v1.7_12-08-2026.tex` and `.pdf` (current), v1.0 to v1.6 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
 - `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `WallDuals.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`, `axioms_root-seats_v1.4_12-08-2026.txt`, `axioms_wall-duals_v1.5_12-08-2026.txt`, `axioms_clock-layers_v1.6_12-08-2026.txt`
 - `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py`, `root_seat_check_v1.3_12-08-2026.py`, `root_seat_zeros_v1.4_12-08-2026.c` and `.py`, `duality_check_v1.5_12-08-2026.py`, `plus_family_v1.5_12-08-2026.py` and their outputs
 - `GATE.sh`, `LICENSE`, `README.md`
