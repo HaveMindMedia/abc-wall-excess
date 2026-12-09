@@ -3,7 +3,7 @@
 # Nothing is deposited, posted or sent until this exits 0.
 cd "$(dirname "$0")"
 ROOT=$(pwd)
-V=v1.7_12-08-2026
+V=v1.8_12-09-2026
 TEX=paper/abc-wall-excess_$V.tex
 PDF=paper/abc-wall-excess_$V.pdf
 fail=0
@@ -71,7 +71,7 @@ for th in wall_law R_mul_X X_eq hit_iff_excess hit_wallSign_zero hit_iff_excess_
 done
 
 echo "$LOUT" | grep -q "'AbcWall.mirror_open' depends on axioms: \[propext, Quot.sound\]" && ok "axioms clean: mirror_open" || bad "axioms not clean: mirror_open"
-grep -q "Edition:} v1.7" "$TEX" && ok "edition v1.7 on the rights page" || bad "edition not v1.7"
+grep -q "Edition:} v1.8" "$TEX" && ok "edition v1.8 on the rights page" || bad "edition not v1.8"
 grep -q "al;po)ge" "$TEX" && ok "last-page mark" || bad "last-page mark missing"
 
 # 4b. the clock-layer numbers reproduce

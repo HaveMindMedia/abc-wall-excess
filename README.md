@@ -6,7 +6,7 @@ Published by HAVE MIND MEDIA LLC. All rights reserved. See [LICENSE](LICENSE).
 
 ## At a glance, on the usual line
 
-Read first, in the usual names; the full paper is `paper/abc-wall-excess_v1.7_12-08-2026.pdf`.
+Read first, in the usual names; the full paper is `paper/abc-wall-excess_v1.8_12-09-2026.pdf`.
 
 **The question.** The abc statement (Masser and Oesterlé, 1985): for every e > 0, only finitely many coprime triples a + b = c have c > rad(abc)^(1+e).
 
@@ -19,10 +19,10 @@ Read first, in the usual names; the full paper is `paper/abc-wall-excess_v1.7_12
 
 **What is new, and why it matters.**
 
-- Every theorem marked so is proved in Lean 4 against Mathlib on the three standard axioms only. The reduction from abc to the one open inequality needs no trust in a page of argument.
-- The open step is one inequality: a constant K(e) with X(a)X(b)X(c) <= K(e)·ab·c^(e/(1+e)). On the family it is one digit condition: a cap on Wieferich depth.
+- The exact tests by the repeated part, the wall law, the reads of c - a, the root seats, depth by digit clocks and the duals are proved in Lean 4 against Mathlib on the three standard axioms only. The family theorems and the split X = L·W are proved by argument; the paper's Status says which is which.
+- The open step is one inequality: a constant K(e) with X(a)X(b)X(c) <= K(e)·ab·c^(e/(1+e)). On the family the question is the growth of the Wieferich part, and a cap on Wieferich depth gives an explicit height ceiling.
 - The radical of c - a has an address in the indices k_c - k_a and 3(k_c - k_a) ± 1.
-- The record is complete: every hit with c <= 10^5, and every odd base-r Wieferich prime below 10^9 for r = 2..12 (none of depth 3).
+- The record: every hit with c <= 10^5 is found and checked by script, and every odd base-r Wieferich prime below 10^9 for r = 2..12 (none of depth 3).
 
 **What it does not claim.** It does not prove abc; the open step is equivalent to it and is named as open.
 
@@ -131,7 +131,7 @@ On the standard line R(n) is written rad(n), a wall sum is a coprime triple, and
 
 ## Layout
 
-- `paper/`: `abc-wall-excess_v1.7_12-08-2026.tex` and `.pdf` (current), v1.0 to v1.6 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
+- `paper/`: `abc-wall-excess_v1.8_12-09-2026.tex` and `.pdf` (current), v1.0 to v1.7 kept; `worked-example_v1.0_12-08-2026.py` and its `.txt` output
 - `lean/`: `AbcWall.lean`, `ClockLayers.lean`, `RootSeats.lean`, `WallDuals.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, `axioms_v1.0_12-08-2026.txt`, `axioms_v1.1_12-08-2026.txt`, `axioms_clock-layers_v1.2_12-08-2026.txt`, `axioms_root-seats_v1.3_12-08-2026.txt`, `axioms_root-seats_v1.4_12-08-2026.txt`, `axioms_wall-duals_v1.5_12-08-2026.txt`, `axioms_clock-layers_v1.6_12-08-2026.txt`
 - `check/`: `abc_wall_check_v1.0_12-08-2026.py`, `clock_layers_check_v1.1_12-08-2026.py`, `clock_depth_check_v1.2_12-08-2026.py`, `root_seat_check_v1.3_12-08-2026.py`, `root_seat_zeros_v1.4_12-08-2026.c` and `.py`, `duality_check_v1.5_12-08-2026.py`, `plus_family_v1.5_12-08-2026.py` and their outputs
 - `GATE.sh`, `LICENSE`, `README.md`
